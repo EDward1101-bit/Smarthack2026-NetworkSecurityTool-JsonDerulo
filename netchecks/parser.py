@@ -106,27 +106,27 @@ def parse_scan_file(file_path):
             
             finding = None
             if port.service == "telnet":
-                finding = ("TELNET_OPEN", "High", 20)
+                finding = ("TELNET_OPEN", "high", 20)
             elif port.service == "ms-wbt-server":
-                finding = ("RDP_EXPOSED", "High", 20)
+                finding = ("RDP_EXPOSED", "high", 20)
             elif port.service == "vnc":
-                finding = ("VNC_EXPOSED", "High", 20)
+                finding = ("VNC_EXPOSED", "high", 20)
             elif port.service in ["mysql", "postgresql", "redis", "mongodb"]:
-                finding = ("DB_EXPOSED", "High", 20)
+                finding = ("DB_EXPOSED", "high", 20)
             elif port.service == "rtsp":
-                finding = ("CAMERA_STREAM_EXPOSED", "High", 20)
+                finding = ("CAMERA_STREAM_EXPOSED", "high", 20)
             elif port.service == "ftp":
-                finding = ("FTP_CLEARTEXT", "Medium", 10)
+                finding = ("FTP_CLEARTEXT", "medium", 10)
             elif port.service == "mqtt":
-                finding = ("MQTT_EXPOSED", "Medium", 10)
+                finding = ("MQTT_EXPOSED", "medium", 10)
             elif port.service == "upnp" and port.protocol == "udp":
-                finding = ("UPNP_EXPOSED", "Medium", 10)
+                finding = ("UPNP_EXPOSED", "medium", 10)
             elif port.service == "snmp" and port.protocol == "udp":
-                finding = ("SNMP_EXPOSED", "Medium", 10)
+                finding = ("SNMP_EXPOSED", "medium", 10)
             elif port.service == "jetdirect":
-                finding = ("PRINTER_RAW_EXPOSED", "Low", 5)
+                finding = ("PRINTER_RAW_EXPOSED", "low", 5)
             elif port.service == "ssh":
-                finding = ("SSH_OPEN", "Info", 0)
+                finding = ("SSH_OPEN", "info", 0)
             elif port.service in ["microsoft-ds", "netbios-ssn"]:
                 smb_ports.append(port.number)
 
@@ -141,7 +141,7 @@ def parse_scan_file(file_path):
                 if any(k in port.http_title.lower() for k in ["login", "admin", "config", "setup", "router", "settings"]):
                     findings.append(Finding(
                         file=filename, ip=host.ip, port=port.number,
-                        code="HTTP_ADMIN_CLEARTEXT", severity="Medium", points=10, 
+                        code="HTTP_ADMIN_CLEARTEXT", severity="medium", points=10, 
                         evidence=f"http-title: {port.http_title}"
                     ))
 
@@ -149,7 +149,7 @@ def parse_scan_file(file_path):
             if check_outdated(port.product, port.version):
                 findings.append(Finding(
                     file=filename, ip=host.ip, port=port.number,
-                    code="OUTDATED_SERVICE", severity="High", points=20,
+                    code="OUTDATED_SERVICE", severity="high", points=20,
                     evidence=f"{port.product} {port.version}"
                 ))
 
@@ -159,7 +159,7 @@ def parse_scan_file(file_path):
             if smb_port in smb_ports:
                 findings.append(Finding(
                     file=filename, ip=host.ip, port=smb_port,
-                    code="SMB_EXPOSED", severity="Medium", points=10,
+                    code="SMB_EXPOSED", severity="medium", points=10,
                     evidence=f"tcp/{smb_port} smb"
                 ))
 
@@ -167,7 +167,7 @@ def parse_scan_file(file_path):
         if not host.vendor and not host.hostname and len(host.ports) > 0:
             findings.append(Finding(
                 file=filename, ip=host.ip, port=None,
-                code="UNKNOWN_DEVICE", severity="Low", points=5,
+                code="UNKNOWN_DEVICE", severity="low", points=5,
                 evidence="No MAC vendor, no hostname"
             ))
 

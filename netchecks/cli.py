@@ -43,7 +43,7 @@ def export_folder(folder_path):
         scores_data.append([filename, result.get("score")])
         
         for f in findings:
-            # Handles the UNKNOWN_DEVICE requirement where port is None
+            # Handles the UNKNOWN_DEVICE requirement w ere port is None
             port_str = str(f.port) if f.port is not None else ""
             findings_data.append([
                 f.file, f.ip, port_str, f.code, f.severity
