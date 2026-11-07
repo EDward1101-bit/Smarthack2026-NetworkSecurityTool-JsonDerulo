@@ -257,7 +257,9 @@ def run_report(path, args):
 def main():
     load_env_file()  # settings from <repo>/.env; variables already set in the shell win
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
-    parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
+    parser.add_argument("--export", nargs="+", metavar="PATH",
+                        help="Folder(s) and/or XML scan file(s) to export to CSV, "
+                             "e.g. --export test_set or --export test_set/T3.xml")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR,
                         help="Where to write findings.csv / scores.csv "
                              f"(default: {DEFAULT_OUT_DIR}/, gitignored)")
@@ -284,7 +286,15 @@ def main():
     args = parser.parse_args()
 
     if args.export:
-        export_folder(args.export, args.out_dir)
+        # One folder: the whole Test Set. One file: the jury's live re-run of a single file.
+        if len(args.export) == 1 and os.path.isdir(args.export[0]):
+            export_folder(args.export[0], args.out_dir)
+        else:
+            missing = [p for p in args.export if not os.path.isfile(p)]
+            if missing:
+                sys.exit(f"ERROR: not a file: {', '.join(missing)} "
+                         "(give one folder, or one or more XML files)")
+            export_files(args.export, args.out_dir)
 
     elif args.history:
         run_history(args.history, args)

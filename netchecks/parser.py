@@ -67,7 +67,9 @@ def _http_title(script):
     nmap puts the real title in <elem key="title">. When the server only
     redirects, there is no title elem, and the output is a message such as
     "Did not follow redirect to https://x/login": that is not a page title.
-    Hand-made files with only the output attribute still work.
+    Hand-made files with only the output attribute still work: there the title is
+    the first line, because nmap adds "Requested resource was <url>" on the next
+    line, and a URL like /admin/ is not the page title.
     """
     elems = script.findall("elem")
     for elem in elems:
@@ -75,7 +77,36 @@ def _http_title(script):
             return elem.text or ""
     if any(elem.get("key") == "redirect_url" for elem in elems):
         return ""
-    return script.get("output", "")
+    lines = (script.get("output") or "").strip().splitlines()
+    first = lines[0].strip() if lines else ""
+    if first.lower().startswith("did not follow redirect"):
+        return ""
+    return first
+
+
+def _merge_same_ip(hosts, identified):
+    """The same IP listed twice in one file is one device: join its details and ports.
+
+    Without this, a copy without the vendor would still get UNKNOWN_DEVICE although
+    the other copy names the maker. Hosts without an IP are kept as they are.
+    """
+    merged, flags, by_ip = [], [], {}
+    for host, known in zip(hosts, identified):
+        if not host.ip or host.ip not in by_ip:
+            if host.ip:
+                by_ip[host.ip] = len(merged)
+            merged.append(host)
+            flags.append(known)
+            continue
+        i = by_ip[host.ip]
+        first = merged[i]
+        flags[i] = flags[i] or known
+        for name in ("mac_masked", "mac_hash", "vendor", "hostname"):
+            if not getattr(first, name):
+                setattr(first, name, getattr(host, name))
+        have = {(p.protocol, p.number) for p in first.ports}
+        first.ports.extend(p for p in host.ports if (p.protocol, p.number) not in have)
+    return merged, flags
 
 
 def parse_scan_file(file_path, mac_hasher=None):
@@ -112,13 +143,16 @@ def _parse_scan_file(file_path, mac_hasher=None):
 
         ipv6_addr = ""
         for address in host_node.findall("address"):
-            if address.get("addrtype") == "ipv4":
-                ip_addr = address.get("addr", "")
-            elif address.get("addrtype") == "ipv6" and not ipv6_addr:
-                ipv6_addr = address.get("addr", "")
-            elif address.get("addrtype") == "mac":
-                mac = address.get("addr", "")
-                vendor = address.get("vendor", "").strip()
+            # strip(): a stray space in addr=" 192.168.1.2 " must not reach the CSV.
+            addrtype = (address.get("addrtype") or "").strip().lower()
+            addr = (address.get("addr") or "").strip()
+            if addrtype == "ipv4":
+                ip_addr = addr
+            elif addrtype == "ipv6" and not ipv6_addr:
+                ipv6_addr = addr
+            elif addrtype == "mac":
+                mac = addr
+                vendor = (address.get("vendor") or "").strip()
         ip_addr = ip_addr or ipv6_addr   # an IPv6-only host still gets an address in the CSV
 
         # A <hostname name=""/> element is not a hostname: only a real name counts.
@@ -174,6 +208,8 @@ def _parse_scan_file(file_path, mac_hasher=None):
                 )
                 host_obj.ports.append(port_obj)
         hosts.append(host_obj)
+
+    hosts, identified = _merge_same_ip(hosts, identified)
 
     # PHASE 2: Evaluate Rules and Generate Finding Models
     findings = []

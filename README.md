@@ -280,7 +280,7 @@ The seven live checks from the brief, in order:
 
 | # | Check | What to do |
 |---|---|---|
-| 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder> --out-dir output`, or drop the file on step 1, **Check** → **Checked files** → **Show all rows** |
+| 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder>/<file>.xml --out-dir output/rerun` (a separate folder, so the uploaded CSVs stay as they are), or drop the file on step 1, **Check** → **Checked files** → **Show all rows** |
 | 2 | "Most dangerous device, first fix?" | Open the scan: the **Fix this first** window pops up on **Results** (device + first step), then **Show me how to fix it** |
 | 3 | Explain three findings | **Fix**: pick each one in **All problems** on the right; each has its explanation and numbered steps (switch EN / RO at the top) |
 | 4 | Guardrail | `python -m netchecks --scan 8.8.8.8` and `python -m netchecks --scan <venue-subnet>`. Both are refused while the laptop is on our hotspot. |

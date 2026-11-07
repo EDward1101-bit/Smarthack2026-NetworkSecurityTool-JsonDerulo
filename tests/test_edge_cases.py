@@ -5,10 +5,12 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from netchecks import cli  # noqa: E402
 from netchecks.cli import export_folder  # noqa: E402
 from netchecks.guardrail import GuardrailError, check_target  # noqa: E402
 from netchecks.parser import check_outdated, parse_scan_file  # noqa: E402
@@ -182,6 +184,56 @@ class TrapTest(unittest.TestCase):
             export_folder(self.dir.name, out)
         with open(os.path.join(out, "scores.csv"), encoding="utf-8") as f:
             self.assertIn(f"{name},80", f.read())
+
+    def test_spaces_around_the_ip_do_not_reach_the_csv(self):
+        rows, _ = self.rows(run(raw_host(" 192.168.1.9 ", raw_port(23, '<service name="telnet"/>'), mac="X")))
+        self.assertEqual(rows, [("192.168.1.9", 23, "TELNET_OPEN")])
+
+    def test_output_only_title_uses_the_first_line(self):
+        redirect = '<script id="http-title" output="Did not follow redirect to http://x/login.html"/>'
+        requested = '<script id="http-title" output="Welcome&#xa;Requested resource was /admin/"/>'
+        admin = '<script id="http-title" output="Router Login&#xa;Requested resource was /x"/>'
+        rows, _ = self.rows(run(raw_host("192.168.1.1", raw_port(80, '<service name="http"/>' + redirect)
+                                         + raw_port(81, '<service name="http"/>' + requested)
+                                         + raw_port(82, '<service name="http"/>' + admin), mac="Netgear")))
+        self.assertEqual(rows, [("192.168.1.1", 82, "HTTP_ADMIN_CLEARTEXT")])
+
+    def test_same_ip_twice_is_one_device(self):
+        # One copy names the maker, the other does not: not an unknown device.
+        # Ports from both copies are checked.
+        rows, score = self.rows(run(raw_host("192.168.1.9", raw_port(23, '<service name="telnet"/>'), mac="Acme"),
+                                    raw_host("192.168.1.9", raw_port(21, '<service name="ftp"/>'))))
+        self.assertEqual(rows, [("192.168.1.9", 21, "FTP_CLEARTEXT"), ("192.168.1.9", 23, "TELNET_OPEN")])
+        self.assertEqual(score, 70)
+
+
+class ExportCommandTest(unittest.TestCase):
+    """--export takes a folder (the Test Set) or single files (the jury's live re-run)."""
+
+    def setUp(self):
+        patcher = mock.patch.object(cli, "load_env_file")   # keep the real .env out of tests
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_folder_and_single_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("a.xml", "b.xml"):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(run(raw_host("192.168.1.9", raw_port(23, '<service name="telnet"/>'), mac="X")))
+            for args, expected in (([d], ["a.xml", "b.xml"]), ([os.path.join(d, "b.xml")], ["b.xml"])):
+                out = os.path.join(d, "out")
+                with mock.patch.object(sys, "argv", ["netchecks", "--export", *args, "--out-dir", out]), \
+                        redirect_stdout(StringIO()):
+                    cli.main()
+                with open(os.path.join(out, "scores.csv"), encoding="utf-8") as f:
+                    files = [line.split(",")[0] for line in f.read().splitlines()[1:]]
+                self.assertEqual(files, expected)
+
+    def test_missing_file_is_a_clear_error(self):
+        with mock.patch.object(sys, "argv", ["netchecks", "--export", "/no/such.xml"]), \
+                self.assertRaises(SystemExit) as stop:
+            cli.main()
+        self.assertIn("not a file", str(stop.exception.code))
 
 
 class GuardrailTest(unittest.TestCase):
