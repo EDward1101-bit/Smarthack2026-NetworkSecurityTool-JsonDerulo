@@ -64,7 +64,8 @@ Open **Check a scan file** in the menu. Under **Example files** you'll find prac
 From there:
 
 - **Devices** lists everything, riskiest first.
-- **Problems found** explains every issue with its fix.
+- **Problems found** explains every issue with its fix. Each problem has Windows, macOS, and Linux dropdowns with click-by-click instructions for people who do not want to use a terminal.
+- Choose **Fix it for me** to reveal the matching operating-system command and copy it. NetCheck never runs commands in the browser; you run the copied command yourself. Commands that apply to a computer use its firewall, while routers, cameras, printers, and other appliances must still be changed in their own settings page.
 - **History** compares before and after.
 
 You can also upload your own `.xml` scan files on the same page.
