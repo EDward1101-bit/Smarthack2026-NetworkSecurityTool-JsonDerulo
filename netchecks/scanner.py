@@ -9,6 +9,15 @@ optional NETCHECK_ALLOWLIST).
 
 Windows: terminal opened as Administrator, nmap installed (with Npcap).
 Linux/macOS: asks for sudo for nmap only; the XML file is written by the current user.
+
+Two passes, one after the other (so the 100 packets/s limit is never doubled):
+  1. TCP on the whole target, full version detection (-sV) + http-title.
+  2. UDP only on the devices found in pass 1, with --version-intensity 0. nmap still
+     sends the probes registered for each port (SNMP, UPnP, DNS, NTP, mDNS), so the
+     service names our rules need stay the same; it only skips the long list of other
+     UDP probes it would otherwise try on every silent ("open|filtered") port, which
+     took minutes per firewalled laptop or phone.
+The two XML results are merged into one file in the usual nmap format.
 """
 import ipaddress
 import os
@@ -17,7 +26,12 @@ import re
 import shutil
 import socket
 import subprocess
+import tempfile
+import time
+import xml.etree.ElementTree as ET
 from typing import NamedTuple
+
+from defusedxml.ElementTree import fromstring
 
 from netchecks.guardrail import GuardrailError, check_target
 from netchecks.ports import nmap_port_spec
@@ -176,6 +190,85 @@ def describe(info):
             f"gateway: {info.gateway or 'not found'}  subnet: {info.subnet}")
 
 
+def split_port_spec(spec):
+    """"T:21,22,U:53,161" -> ("21,22", "53,161"). Either part may be empty."""
+    tcp, _, udp = spec.partition("U:")
+    return tcp.removeprefix("T:").rstrip(","), udp
+
+
+# Shared by both passes: <=100 packets/s (brief guideline), LAN timing, progress line.
+COMMON_OPTIONS = ["-T4", "--max-rate", "100", "--stats-every", "15s"]
+
+
+def tcp_command(nmap, tcp_ports, target, xml_path):
+    # -sT (full TCP connect) instead of -sS (raw SYN): a SYN scan of this machine's
+    # own IP gets no replies from Docker-published ports (all "filtered"), while a
+    # connect scan sees them. Same results on other hosts.
+    return [nmap, "-sT", "-sV", "--script", "http-title", "-p", tcp_ports,
+            *COMMON_OPTIONS, "-oX", xml_path, target]
+
+
+def udp_command(nmap, udp_ports, hosts, xml_path):
+    # -Pn: the hosts were just found up by the TCP pass, no need to discover them again.
+    return [nmap, "-sU", "-sV", "--version-intensity", "0", "-Pn", "-p", udp_ports,
+            *COMMON_OPTIONS, "-oX", xml_path, *hosts]
+
+
+def _ipv4(host):
+    return next((a.get("addr") for a in host.findall("address") if a.get("addrtype") == "ipv4"), "")
+
+
+def up_hosts(xml_bytes):
+    """IPv4 addresses of the hosts nmap found up, in scan order."""
+    root = fromstring(xml_bytes)
+    return [_ipv4(h) for h in root.findall("host")
+            if h.find("status") is not None and h.find("status").get("state") == "up" and _ipv4(h)]
+
+
+def merge_scans(tcp_xml, udp_xml):
+    """One nmap XML from the two passes: each UDP host's ports are added to the same
+    host (by IP) in the TCP result, so every device appears once."""
+    root = fromstring(tcp_xml)
+    udp_root = fromstring(udp_xml)
+
+    # Keep the UDP <scaninfo> next to the TCP one, so the file shows both were scanned.
+    children = list(root)
+    infos = [i for i, c in enumerate(children) if c.tag == "scaninfo"]
+    insert_at = (infos[-1] + 1) if infos else 0
+    for offset, info in enumerate(udp_root.findall("scaninfo")):
+        root.insert(insert_at + offset, info)
+
+    hosts = {_ipv4(h): h for h in root.findall("host")}
+    for udp_host in udp_root.findall("host"):
+        udp_ports = udp_host.find("ports")
+        if udp_ports is None:
+            continue
+        host = hosts.get(_ipv4(udp_host))
+        if host is None:  # not expected (UDP only scans hosts found by TCP), but keep it
+            runstats = [i for i, c in enumerate(list(root)) if c.tag == "runstats"]
+            root.insert(runstats[0] if runstats else len(root), udp_host)
+            continue
+        ports = host.find("ports")
+        if ports is None:
+            ports = ET.SubElement(host, "ports")
+        for child in list(udp_ports):
+            ports.append(child)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def _run_nmap(cmd, label):
+    """Run one nmap pass (with sudo where needed); nmap shows its progress itself."""
+    if not IS_WINDOWS and os.geteuid() != 0:
+        cmd = ["sudo", *cmd]
+    print(f"{label}...", flush=True)
+    start = time.monotonic()
+    rc = subprocess.run(cmd).returncode
+    if rc != 0:
+        raise ScanError(f"nmap failed during the {label.lower()} (exit code {rc}).")
+    seconds = round(time.monotonic() - start)
+    print(f"{label} done in {seconds // 60} min {seconds % 60} s.", flush=True)
+
+
 def run_scan(target, out_path, confirm, ports=PORTS):
     """Scan `target` (after the guardrail) and write the XML to out_path.
 
@@ -194,23 +287,27 @@ def run_scan(target, out_path, confirm, ports=PORTS):
     if IS_WINDOWS and not _is_windows_admin():
         raise ScanError("open the terminal as Administrator (nmap -sU needs admin).")
 
-    # -sT (full TCP connect) instead of -sS (raw SYN): a SYN scan of this machine's
-    # own IP gets no replies from Docker-published ports (all "filtered"), while a
-    # connect scan sees them. Same results on other hosts. -sU still needs root.
-    # XML on stdout ("-oX -") so the file is written by us (the current user),
-    # not by root through sudo.
-    cmd = [nmap, "-sT", "-sU", "-sV", "--script", "http-title",
-           "-p", ports, "--max-rate", "100", "-oX", "-", str(net)]
-    if not IS_WINDOWS and os.geteuid() != 0:
-        cmd.insert(0, "sudo")
+    tcp_ports, udp_ports = split_port_spec(ports)
+    started = time.monotonic()
+    # nmap (through sudo) writes into our own temporary folder; we then write the final
+    # file ourselves, so it belongs to the current user and not to root.
+    with tempfile.TemporaryDirectory() as tmp:
+        tcp_path = os.path.join(tmp, "tcp.xml")
+        _run_nmap(tcp_command(nmap, tcp_ports, str(net), tcp_path), "TCP scan")
+        with open(tcp_path, "rb") as f:
+            result = f.read()
 
-    print("Scanning... (this may take a few minutes)", flush=True)
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE)
-    if proc.returncode != 0 or not proc.stdout:
-        raise ScanError(f"nmap failed (exit code {proc.returncode}).")
+        hosts = up_hosts(result)
+        if udp_ports and hosts:
+            udp_path = os.path.join(tmp, "udp.xml")
+            _run_nmap(udp_command(nmap, udp_ports, hosts, udp_path),
+                      f"UDP scan of {len(hosts)} device(s)")
+            with open(udp_path, "rb") as f:
+                result = merge_scans(result, f.read())
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "wb") as f:
-        f.write(proc.stdout)
-    print(f"Saved: {out_path}")
+        f.write(result)
+    seconds = round(time.monotonic() - started)
+    print(f"Saved: {out_path} (total {seconds // 60} min {seconds % 60} s)")
     return out_path
