@@ -252,8 +252,16 @@ def history_compare(old: int, new: int):
 
 @app.delete("/api/history")
 def history_delete():
-    """NFR-02: one-click delete of the local history (database + MAC salt)."""
-    return {"deleted": bool(history.delete_all())}
+    """NFR-02: one-click delete of the local history (database + MAC salt).
+
+    A finished "Scan now" result is forgotten too, so the page does not show it again
+    after a reload. A scan that is still running is left alone."""
+    deleted = bool(history.delete_all())
+    with _scan_lock:
+        if _scan.get("state") != "running":
+            _scan.clear()
+            _scan["state"] = "idle"
+    return {"deleted": deleted}
 
 
 @app.get("/api/report/{scan_id}")

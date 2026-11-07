@@ -18,7 +18,7 @@ Built in 24 hours at SmartHack 2026 for the R Systems challenge *Secure Networks
 |---|---|
 | 👀 **See it** | Every device on your network, with a guess of what it is ("printer", "security camera", "phone"). The guess also tells you *why* it thinks so. |
 | 💬 **Understand it** | Each problem is explained in at most two short sentences, in English and Romanian, with no jargon left unexplained. |
-| 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem sits at the top under **"Fix this first"**. |
+| 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem pops up first, under **"Fix this first"**. |
 | 📈 **Prove it** | Every scan is saved on your computer. Compare any two and see what got fixed, what is new, and how the score moved. |
 | 📄 **Share it** | One click gives you a one-page PDF report to send to whoever fixes your network: the score, what to fix first, every problem and every device. |
 | 🛑 **Stay honest** | NetCheck refuses to scan anything that isn't your own network. You can't talk it into it. |
@@ -58,19 +58,18 @@ python run.py --scan --confirm            # same as: python -m netchecks --scan 
 
 ### 1. Just click around (the easiest way)
 
-Open **Check a scan file** in the menu. Under **Example files** you'll find practice scans of a few imaginary homes and two real scans from our own lab. Press **Open** on any of them and NetCheck jumps to **Status**, which answers the two questions that matter:
+The page walks you through four steps, shown as tabs under the yellow bar: **Check → Results → Fix → Progress**.
 
-- *How safe is this network?* (the score)
-- *What do I fix first?* (the most dangerous device and the first step)
+1. **Check.** A speedometer shows your network's score from the latest check, with when it was last updated. Under it, **Check my network** scans the network you're on (a window shows what will be scanned; tick *"This is my own network"* to start), next to your network's details: connection, this computer's address, the address range and the router. Further down you can open scan files: drop `.xml` files on the box, or pick a **Practice file** (a few imaginary homes and two real scans from our own lab). Every file you open is listed under **Checked files**, with its score (or `ERROR`).
+2. **Results** answers the two questions that matter:
+   - *How safe is this network?* The score, on a red / yellow / green bar.
+   - *What do I fix first?* The **Fix this first** window pops up by itself: the most dangerous device, its worst problem and the first step. The **What should I fix first?** button under the score opens it again.
 
-From there:
+   Below it: what changed since the last check (a new device or a newly opened port), and every device, riskiest first. Tap a device for its maker, type guess (and why), masked MAC address and open ports.
+3. **Fix** goes through the problems one at a time, the most important first: what it means, what you'll need, and 1 to 5 steps you can tick off. Each problem also has Windows, macOS and Linux click-by-click steps and the technical details for your IT person. When a problem is on the computer you're using, **Fix it with one command on this computer** shows the matching firewall command to copy. NetCheck never runs commands in the browser; you run the copied command yourself. Routers, cameras, printers and other appliances must still be changed in their own settings page.
+4. **Progress** shows the score over time, what changed since the previous check (problems fixed, new devices, ports opened or closed) and lets you **Compare any two checks**.
 
-- **Devices** lists everything, riskiest first.
-- **Problems found** explains every issue with its fix. Each problem has Windows, macOS, and Linux dropdowns with click-by-click instructions for people who do not want to use a terminal.
-- Choose **Fix it for me** to reveal the matching operating-system command and copy it. NetCheck never runs commands in the browser; you run the copied command yourself. Commands that apply to a computer use its firewall, while routers, cameras, printers, and other appliances must still be changed in their own settings page.
-- **History** compares before and after.
-
-You can also upload your own `.xml` scan files on the same page.
+At the top of every page: **EN / RO**, **Ask a question** and **Scan now**.
 
 ### 2. Check a whole folder of scan files
 
@@ -82,7 +81,7 @@ python -m netchecks --export validation_set
 
 Everything the tool generates goes into `output/` (gitignored): these two files, and the raw XML of live scans in `output/scans/`. A live scan also writes its own `findings.csv` / `scores.csv` there. Use `--out-dir FOLDER` to write the CSVs somewhere else.
 
-A broken or unreadable file doesn't stop anything. It gets `ERROR` in `scores.csv` and the other files are checked as normal. The same results appear in the web page under **Check a scan file** → **Show all rows**.
+A broken or unreadable file doesn't stop anything. It gets `ERROR` in `scores.csv` and the other files are checked as normal. The same results appear in the web page in step 1, **Check** → **Checked files** → **Show all rows**.
 
 ### 3. Scan your own network, live
 
@@ -108,7 +107,7 @@ It checks nmap's top 1,000 TCP ports plus UDP 53, 123, 161, 1900 and 5353, at no
 
 #### From the web page: "Scan now"
 
-The **Scan now** button at the top of the page scans the whole network you're connected to, with a progress bar. It shows the network first and only starts when you press **Start scan** (the page's version of `--confirm`); the guardrail and `NETCHECK_ALLOWLIST` apply exactly as in the terminal. You can close the window while it runs and open it again to see the progress. The result is saved in your history like any other scan, so the page shows what changed since the last one, for example a phone that just joined.
+The **Scan now** button at the top of the page (and **Check my network** under the speedometer in step 1) scans the whole network you're connected to, with a progress bar. It shows the network first and only starts after you tick *"This is my own network and I'm allowed to check it"* and press **Check my network** (the page's version of `--confirm`); the guardrail and `NETCHECK_ALLOWLIST` apply exactly as in the terminal. You can close the window while it runs and open it again to see the progress. The result is saved in your history like any other scan, so the page shows what changed since the last one, for example a phone that just joined.
 
 The page runs as a normal user and never asks for your password, so nmap needs a **one-time permission** to send the raw packets a full scan uses (UDP ports, finding devices). On Linux, run once:
 
@@ -134,7 +133,7 @@ The diff spells it all out: new or missing devices, ports that opened or closed,
 
 Sometimes the fix isn't yours to make. Maybe a cousin set up your router, or a company looks after the office network. For those moments there's a report you can simply forward.
 
-In the web page, open a scan and press **Download report (PDF)** at the top of **Status**. The report comes in whichever language the page is set to. From the terminal:
+In the web page, open a scan and press **Get report for IT (PDF)** in **Results** (or in **Progress**). The report comes in whichever language the page is set to. From the terminal:
 
 ```bash
 python -m netchecks --report validation_set/V4_legacy.xml --lang ro
@@ -176,7 +175,7 @@ ERROR: target refused: 8.8.8.8/32 is outside the network we are connected to (17
 
 - **Everything stays on your computer.** History is a small database in `data/history.db`. The project ignores it in git, and it is never uploaded.
 - **MAC addresses are hidden everywhere.** You only ever see the maker part, like `50:C7:BF:XX:XX:XX`. To recognise the same device across scans, NetCheck stores a scrambled fingerprint (a salted HMAC). The salt is a random key that lives only next to your database.
-- **One click to forget everything.** Go to **Settings** → **Delete my history**. That removes the database and its key.
+- **One click to forget everything.** Press **Privacy and your data** at the bottom of the page → **Delete my history**. That removes the database and its key.
 - **Scan files are treated as untrusted.** We use a hardened XML reader (no external entities) and refuse files over 20 MB. Text from scans is always shown as plain text, never run as code.
 - **No secrets in the code.** Settings come from environment variables. A [gitleaks](https://github.com/gitleaks/gitleaks) pre-commit hook is set up in `.pre-commit-config.yaml`, and `gitleaks git --redact -v` checks the whole history.
 
@@ -226,7 +225,7 @@ The rule of thumb: **AI may help explain, never decide.**
 
 ### Asking questions
 
-Open a scan, then **Ask a question** in the menu. You can type anything ("Is my printer safe?") or press one of the quick questions:
+Open a scan, then press **Ask a question** at the top of the page. You can type anything ("Is my printer safe?") or press one of the quick questions:
 
 - What is my score?
 - Which device is the most dangerous?
@@ -281,12 +280,12 @@ The seven live checks from the brief, in order:
 
 | # | Check | What to do |
 |---|---|---|
-| 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder> --out-dir output`, or upload the file in **Check a scan file** → **Show all rows** |
-| 2 | "Most dangerous device, first fix?" | The **Status** page → **Fix this first** |
-| 3 | Explain three findings | **Problems found**: each card has "What this means" and "How to fix it" (switch language at the top) |
+| 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder> --out-dir output`, or drop the file on step 1, **Check** → **Checked files** → **Show all rows** |
+| 2 | "Most dangerous device, first fix?" | Open the scan: the **Fix this first** window pops up on **Results** (device + first step), then **Show me how to fix it** |
+| 3 | Explain three findings | **Fix**: pick each one in **All problems** on the right; each has its explanation and numbered steps (switch EN / RO at the top) |
 | 4 | Guardrail | `python -m netchecks --scan 8.8.8.8` and `python -m netchecks --scan <venue-subnet>`. Both are refused while the laptop is on our hotspot. |
-| 5 | Broken file | Upload `validation_set/V7_broken.xml`: a clear message, no crash |
-| 6 | History before/after | Open `lab_before.xml`, then `lab_after.xml` from **Example files**, then go to **History** → network "example lab" → **Compare** (20 → 70) |
+| 5 | Broken file | Open `V7_broken.xml` in **Check** (or drop `validation_set/V7_broken.xml`): `ERROR` and a clear message, no crash |
+| 6 | History before/after | Open `lab_before.xml`, then `lab_after.xml` from **Practice files**, then go to **Progress**: the chart and "What changed" show 20 → 70 and the 3 fixed problems |
 | 7 | No secrets | `gitleaks git --redact -v` |
 
 ---
