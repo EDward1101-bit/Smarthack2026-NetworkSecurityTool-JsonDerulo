@@ -332,12 +332,12 @@
         },
         "fixes": {
             "en": [
-                "Note this device's address from the report (numbers like 192.168.1.99).",
+                "Note this device's address from the report (the group of numbers shown next to it).",
                 "Look around your home for a device you forgot about, like an old smart bulb or camera.",
                 "If you do not recognise it, open your router's settings and block that device from your Wi-Fi."
             ],
             "ro": [
-                "Notează adresa acestui dispozitiv din raport (numere ca 192.168.1.99).",
+                "Notează adresa acestui dispozitiv din raport (grupul de numere afișat lângă el).",
                 "Uită-te prin casă după un dispozitiv uitat, de exemplu un bec inteligent sau o cameră veche.",
                 "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi."
             ]

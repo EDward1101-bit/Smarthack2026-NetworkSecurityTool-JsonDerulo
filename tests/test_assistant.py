@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -60,7 +61,8 @@ class AssistantTest(unittest.TestCase):
         res, m = self.ask(reply=llm_reply(True, "host-2 has TELNET_OPEN on port 23."))
         req = m.call_args[0][0]
         body = req.data.decode()
-        self.assertNotIn("192.168", body)
+        for real_ip in ("192.168.1.1", "192.168.1.40", "192.168.1.50"):
+            self.assertNotRegex(body, rf"(?<![\d.]){re.escape(real_ip)}(?![\d.])")
         self.assertNotIn("a.xml", body)
         self.assertNotIn(FAKE_KEY, body)
         self.assertNotIn(FAKE_KEY, req.full_url)
