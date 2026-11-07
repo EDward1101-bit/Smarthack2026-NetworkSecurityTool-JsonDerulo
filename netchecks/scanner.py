@@ -22,6 +22,7 @@ import shutil
 import socket
 import subprocess
 import sys
+from typing import NamedTuple
 
 if __package__ in (None, ""):
     # Run as a script (python netchecks/scanner.py): make the repo root importable.
@@ -75,8 +76,70 @@ def get_prefix(ip):
     return None
 
 
-def get_connected_subnet():
-    """(ip, subnet) of the active interface, or ScanError."""
+class NetworkInfo(NamedTuple):
+    interface: str            # e.g. "wlp4s0", "en0", "Wi-Fi"; "" if unknown
+    ip: str                   # this machine's address on that interface
+    subnet: ipaddress.IPv4Network
+    gateway: str | None       # the router (on a hotspot: the phone); None if none found
+
+
+def _valid_gateway(addr):
+    """Keep a real IPv4 next hop; drop "0.0.0.0" (directly connected) and junk."""
+    try:
+        ip = ipaddress.IPv4Address(addr)
+    except ValueError:
+        return None
+    return None if ip.is_unspecified else str(ip)
+
+
+def parse_linux_route(out):
+    """`ip -4 route get 1.1.1.1` -> (gateway, interface).
+
+    "1.1.1.1 via 10.194.74.73 dev wlp4s0 src 10.194.74.251 uid 1000"
+    """
+    gw = re.search(r"\bvia (\S+)", out)
+    dev = re.search(r"\bdev (\S+)", out)
+    return (_valid_gateway(gw.group(1)) if gw else None), (dev.group(1) if dev else "")
+
+
+def parse_macos_route(out):
+    """`route -n get default` -> (gateway, interface).
+
+    "   gateway: 172.20.10.1\n  interface: en0"
+    """
+    gw = re.search(r"gateway:\s*(\S+)", out)
+    dev = re.search(r"interface:\s*(\S+)", out)
+    return (_valid_gateway(gw.group(1)) if gw else None), (dev.group(1) if dev else "")
+
+
+def parse_windows_route(out):
+    """Output of WINDOWS_ROUTE_CMD -> (gateway, interface). Format: "172.20.10.1|Wi-Fi"."""
+    line = out.strip().splitlines()[0] if out.strip() else ""
+    gw, _, alias = line.partition("|")
+    return _valid_gateway(gw.strip()), alias.strip()
+
+
+# Same question get_ip() asks: which route would traffic to 1.1.1.1 take?
+# Nothing is sent; this only reads the routing table.
+WINDOWS_ROUTE_CMD = (
+    "$r = Find-NetRoute -RemoteIPAddress 1.1.1.1 | Where-Object { $_.NextHop } "
+    "| Select-Object -First 1; \"$($r.NextHop)|$($r.InterfaceAlias)\""
+)
+
+
+def get_route():
+    """(gateway, interface) for the active route. Gateway may be None."""
+    if IS_WINDOWS:
+        return parse_windows_route(
+            _run(["powershell", "-NoProfile", "-Command", WINDOWS_ROUTE_CMD]))
+    out = _run(["ip", "-4", "route", "get", "1.1.1.1"])
+    if out:
+        return parse_linux_route(out)
+    return parse_macos_route(_run(["route", "-n", "get", "default"]))
+
+
+def get_network_info():
+    """FR-01: active interface, its IP, subnet and gateway, or ScanError."""
     try:
         ip = get_ip()
     except OSError:
@@ -84,7 +147,8 @@ def get_connected_subnet():
     prefix = get_prefix(ip)
     if prefix is None:
         raise ScanError(f"could not find the subnet for {ip}.")
-    return ip, ipaddress.ip_interface(f"{ip}/{prefix}").network
+    gateway, interface = get_route()
+    return NetworkInfo(interface, ip, ipaddress.ip_interface(f"{ip}/{prefix}").network, gateway)
 
 
 def find_nmap():
@@ -106,13 +170,19 @@ def _is_windows_admin():
 
 
 def resolve_target(target=None):
-    """Apply the guardrail. Returns (local_ip, connected_subnet, target)."""
-    ip, subnet = get_connected_subnet()
+    """Apply the guardrail. Returns (NetworkInfo, target network)."""
+    info = get_network_info()
     try:
-        net = check_target(target or str(subnet), str(subnet))
+        net = check_target(target or str(info.subnet), str(info.subnet))
     except GuardrailError as e:
         raise ScanError(f"target refused: {e}")
-    return ip, subnet, net
+    return info, net
+
+
+def describe(info):
+    """One line for the user, e.g. 'Interface: wlp4s0 (10.194.74.251)  gateway: ...'."""
+    return (f"Interface: {info.interface or '?'} ({info.ip})  "
+            f"gateway: {info.gateway or 'not found'}  subnet: {info.subnet}")
 
 
 def run_scan(target, out_path, confirm, ports=PORTS):
@@ -121,9 +191,9 @@ def run_scan(target, out_path, confirm, ports=PORTS):
     target=None -> the whole connected subnet. Without confirm=True nmap is not started.
     Raises ScanError on any problem.
     """
-    ip, subnet, net = resolve_target(target)
-    print(f"Interface: {ip}  subnet: {subnet}  target: {net} ({net.num_addresses} addresses)",
-          flush=True)
+    info, net = resolve_target(target)
+    print(describe(info), flush=True)
+    print(f"Target: {net} ({net.num_addresses} addresses)", flush=True)
     if not confirm:
         raise ScanError("add --confirm to start the scan (only on your own network).")
 
