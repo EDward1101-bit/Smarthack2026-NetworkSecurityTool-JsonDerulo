@@ -220,5 +220,42 @@ class ParserHostsTest(unittest.TestCase):
         self.assertEqual(r["meta"], {"target": "192.168.1.0/24", "start": 1793607841})
 
 
+class DiffOrderTest(unittest.TestCase):
+    """NFR-05: the same two scans give the same diff, in the same order, on every run.
+
+    Python changes set order between runs (hash seed), so the diff runs in
+    separate processes with different seeds and every output must be identical.
+    """
+
+    SCRIPT = (
+        "import json, sys\n"
+        f"sys.path.insert(0, {ROOT!r})\n"
+        "from netchecks import history\n"
+        "from netchecks.db import HistoryStore\n"
+        "lab = sys.argv[1]\n"
+        "with HistoryStore(':memory:') as s:\n"
+        "    history.import_scan(s, lab + '/lab_before.xml')\n"
+        "    r = history.import_scan(s, lab + '/lab_after.xml')\n"
+        "d = r['diff']\n"
+        "print(json.dumps({k: d[k] for k in ('findings', 'ports', 'alerts')}, sort_keys=True))\n"
+    )
+
+    def test_same_order_with_any_hash_seed(self):
+        import subprocess
+        lab = os.path.join(ROOT, "tests", "fixtures", "lab")
+        outputs = set()
+        for seed in ("1", "2", "3", "4", "5", "6"):
+            env = dict(os.environ, PYTHONHASHSEED=seed)
+            run = subprocess.run([sys.executable, "-c", self.SCRIPT, lab],
+                                 capture_output=True, text=True, env=env, check=True)
+            outputs.add(run.stdout)
+        self.assertEqual(len(outputs), 1, "diff order depends on the hash seed")
+
+        import json
+        resolved = [f["code"] for f in json.loads(outputs.pop())["findings"]["resolved"]]
+        # Two findings on port 21 come out by code, then port 2323.
+        self.assertEqual(resolved, ["FTP_CLEARTEXT", "OUTDATED_SERVICE", "TELNET_OPEN"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -357,6 +357,9 @@ def diff(store, a, b):
     unverified = [fb[k] for k in fb.keys() - fa.keys() if k[0] in gone]
     still_open = [fa[k] for k in fa.keys() & fb.keys()]
 
+    # Every list is sorted by a full key, so the same two scans always give the
+    # same output (NFR-05): findings on one port are ordered by code, and the same
+    # port number on tcp and udp by protocol. Set order alone changes between runs.
     def by_ip(items, *extra):
         return sorted(items, key=lambda x: (_ip_key(x["ip"]),) + tuple(
             -1 if x.get(k) is None else x.get(k) for k in extra))
@@ -366,7 +369,7 @@ def diff(store, a, b):
               [{"type": "port_opened", "device_id": p["device_id"], "name": p["name"],
                 "ip": p["ip"], "protocol": p["protocol"], "port": p["port"],
                 "service": p["service"]}
-               for p in by_ip(opened, "port") if p["device_id"] in both])
+               for p in by_ip(opened, "port", "protocol") if p["device_id"] in both])
 
     result = {
         "network": after["network"],
@@ -377,10 +380,12 @@ def diff(store, a, b):
         "devices": {"new": by_ip(new_devices), "removed": by_ip(removed_devices),
                     "moved": sorted(moved, key=lambda m: _ip_key(m["ip_after"])),
                     "unchanged": len(both) - len(moved)},
-        "ports": {"opened": by_ip(opened, "port"), "closed": by_ip(closed, "port")},
-        "findings": {"new": by_ip(new_f, "port"), "resolved": by_ip(resolved, "port"),
-                     "still_open": by_ip(still_open, "port"),
-                     "unverified": by_ip(unverified, "port")},
+        "ports": {"opened": by_ip(opened, "port", "protocol"),
+                  "closed": by_ip(closed, "port", "protocol")},
+        "findings": {"new": by_ip(new_f, "port", "code"),
+                     "resolved": by_ip(resolved, "port", "code"),
+                     "still_open": by_ip(still_open, "port", "code"),
+                     "unverified": by_ip(unverified, "port", "code")},
         "alerts": alerts,
     }
     result["counts"] = {
