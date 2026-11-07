@@ -609,6 +609,88 @@ input[type="file"] {
   font-size: 0.95rem;
 }
 
+.network-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+}
+
+.help-text {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- ask a question (chat) ---------- */
+
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.ask-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.ask-form .field-label {
+  flex-basis: 100%;
+}
+
+.text-input {
+  font: inherit;
+  flex: 1 1 320px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+}
+
+.chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chat-item {
+  border: 1px solid var(--border);
+  background: var(--white);
+  margin-bottom: 14px;
+}
+
+.chat-question {
+  margin: 0;
+  padding: 10px 14px;
+  background: #f6f8f9;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.chat-answer {
+  margin: 0;
+  padding: 12px 14px;
+  white-space: pre-line; /* keep the line breaks of list answers */
+}
+
+.chat-source {
+  margin: 0;
+  padding: 0 14px 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.chat-item .message {
+  margin: 12px 14px 0;
+}
+
 .select {
   font: inherit;
   min-height: 44px;

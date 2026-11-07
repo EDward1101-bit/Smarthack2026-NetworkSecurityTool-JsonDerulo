@@ -6,6 +6,7 @@ explanations.json. No rules live here.
 
 Run:  python -m netchecks.web      (serves the API and, if built, the frontend)
 """
+import csv
 import os
 import re
 import tempfile
@@ -13,8 +14,9 @@ from dataclasses import asdict
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from netchecks import history
+from netchecks import assistant, history
 from netchecks.cli import finding_sort_key
 from netchecks.db import HistoryStore, default_path
 from netchecks.devicetype import guess_device_type, guess_for_host
@@ -247,6 +249,69 @@ def history_compare(old: int, new: int):
 def history_delete():
     """NFR-02: one-click delete of the local history (database + MAC salt)."""
     return {"deleted": bool(history.delete_all())}
+
+
+# ---------- FR-12: questions about the scan on screen (netchecks/assistant.py) ----------
+
+class AskFinding(BaseModel):
+    ip: str
+    port: int | None = None
+    code: str
+    severity: str
+
+
+class AskRequest(BaseModel):
+    """The scan the user is looking at, plus a typed question OR a preset id."""
+    file: str
+    score: int = Field(ge=0, le=100)
+    findings: list[AskFinding] = Field(default_factory=list, max_length=assistant.MAX_CSV_ROWS)
+    question: str = ""
+    preset: str = ""
+    lang: str = "en"
+
+
+def write_scan_csvs(folder, file_name, score, findings):
+    """findings.csv + scores.csv for ONE scan, in the format the assistant reads.
+
+    Only the scan on screen is written, so the assistant answers about that scan
+    and not about whatever file came last in an export folder.
+    """
+    findings_csv = os.path.join(folder, "findings.csv")
+    scores_csv = os.path.join(folder, "scores.csv")
+    with open(findings_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["file", "ip", "port", "finding_code", "severity"])
+        for x in findings:
+            writer.writerow([file_name, x.ip, "" if x.port is None else x.port, x.code, x.severity])
+    with open(scores_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["file", "network_score"])
+        writer.writerow([file_name, score])
+    return findings_csv, scores_csv
+
+
+@app.get("/api/assistant")
+def assistant_info():
+    """Whether AI answers are switched on (GEMINI_API_KEY set) and the quick questions."""
+    return {
+        "ai_available": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+        "presets": [{"id": k, "text": v} for k, v in assistant.PRESETS.items()],
+    }
+
+
+@app.post("/api/ask")
+def ask_question(req: AskRequest):
+    lang = req.lang if req.lang in assistant.LANGS else "en"
+    with tempfile.TemporaryDirectory() as tmp:
+        findings_csv, scores_csv = write_scan_csvs(tmp, safe_name(req.file), req.score, req.findings)
+        if req.preset:
+            # Quick questions: built-in rules, no AI and no network.
+            if req.preset not in assistant.PRESETS:
+                raise HTTPException(400, "Unknown question.")
+            return {"source": "preset",
+                    "answer": assistant.answer_preset(req.preset, findings_csv, scores_csv, lang)}
+        # Typed question: AI when available, checked against the scan; else built-in text.
+        return assistant.ask(req.question, findings_csv, scores_csv, lang)
 
 
 # The built React app (npm run build) is served at "/" when it exists.

@@ -43,3 +43,25 @@ export function compareScans(oldId, newId) {
 export function deleteHistory() {
   return request("/api/history", { method: "DELETE" });
 }
+
+// { ai_available, presets: [{ id, text: { en, ro } }] }
+export function getAssistantInfo() {
+  return request("/api/assistant");
+}
+
+// Ask about the scan on screen. Send either { question } or { preset }.
+export function askAboutScan(scan, lang, { question = "", preset = "" }) {
+  const body = {
+    file: scan.file,
+    score: scan.score,
+    findings: scan.findings.map((f) => ({ ip: f.ip, port: f.port, code: f.code, severity: f.severity })),
+    question,
+    preset,
+    lang,
+  };
+  return request("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}

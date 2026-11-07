@@ -37,6 +37,34 @@ export function countBySeverity(findings) {
   return counts;
 }
 
+// A history group name, readable for anyone:
+//   "10.194.74.251/32" -> "One device: 10.194.74.251"
+//   "192.168.1.0/24"   -> "Network 192.168.1.0/24"
+//   "example V6"       -> "Example files: V6"
+//   "file lab"         -> "Uploaded files: lab"
+//   "lab"              -> "lab" (a label someone typed with --network)
+export function networkLabel(name, t) {
+  if (name.startsWith("example ")) {
+    return `${t.netExample} ${name.slice("example ".length)}`;
+  }
+  if (name.startsWith("file ")) {
+    return `${t.netUploaded} ${name.slice("file ".length)}`;
+  }
+  const cidr = name.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
+  if (cidr && cidr[2] === "32") {
+    return `${t.netOneDevice} ${cidr[1]}`;
+  }
+  if (cidr) {
+    return `${t.netNetwork} ${name}`;
+  }
+  return name;
+}
+
+// "1 scan", "6 scans" / "1 scanare", "6 scanări"
+export function scanCount(n, t) {
+  return `${n} ${n === 1 ? t.scanOne : t.scanMany}`;
+}
+
 // FR-03: "Printer", "Phone or tablet", ... (a guess made by netchecks/devicetype.py)
 export function deviceTypeLabel(device, t) {
   const type = device.device_type ? device.device_type.type : "unknown";

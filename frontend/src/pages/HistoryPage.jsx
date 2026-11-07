@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Panel from "../components/Panel.jsx";
 import { compareScans, getHistory } from "../api.js";
 import { PROBLEM_TITLES } from "../text.js";
+import { networkLabel, scanCount } from "../format.js";
 
 // Saved scans of one network with their scores, and a before/after comparison.
 // Data comes from netchecks/history.py through /api/history.
@@ -49,6 +50,7 @@ export default function HistoryPage({ t, lang }) {
   }
 
   const scans = history ? history.scans.filter((s) => s.network === network) : [];
+  const canCompare = scans.length >= 2;
   const dateFormat = lang === "ro" ? "ro-RO" : "en-GB";
 
   return (
@@ -64,29 +66,34 @@ export default function HistoryPage({ t, lang }) {
 
       {history && history.scans.length === 0 && <p className="message">{t.historyEmpty}</p>}
 
+      {/* Only shown when there is more than one network to choose from. */}
       {history && history.networks.length > 1 && (
-        <p>
+        <div className="network-choice">
           <label htmlFor="network-choice" className="field-label">
-            {t.chooseNetwork}:{" "}
+            {t.historyOf}:
           </label>
           <select
             id="network-choice"
             className="select"
             value={network}
+            aria-describedby="network-help"
             onChange={(e) => chooseNetwork(e.target.value, history.scans)}
           >
             {history.networks.map((n) => (
               <option key={n.network} value={n.network}>
-                {n.network} ({n.scans})
+                {networkLabel(n.network, t)} ({scanCount(n.scans, t)})
               </option>
             ))}
           </select>
-        </p>
+          <p id="network-help" className="help-text">
+            {t.historyGroupsHelp}
+          </p>
+        </div>
       )}
 
       {scans.length > 0 && (
-        <Panel title={`${t.scansOfNetwork}: ${network}`}>
-          <p>{t.pickTwo}</p>
+        <Panel title={`${t.scansOfNetwork}: ${networkLabel(network, t)}`}>
+          <p>{canCompare ? t.pickTwo : t.onlyOneScan}</p>
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -95,8 +102,8 @@ export default function HistoryPage({ t, lang }) {
                   <th scope="col">{t.file}</th>
                   <th scope="col">{t.score}</th>
                   <th scope="col">{t.problems}</th>
-                  <th scope="col">{t.before}</th>
-                  <th scope="col">{t.after}</th>
+                  {canCompare && <th scope="col">{t.before}</th>}
+                  {canCompare && <th scope="col">{t.after}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -113,37 +120,43 @@ export default function HistoryPage({ t, lang }) {
                       </div>
                     </td>
                     <td>{s.findings}</td>
-                    <td>
-                      <input
-                        type="radio"
-                        name="before"
-                        aria-label={`${t.before}: ${s.source_file}`}
-                        checked={beforeId === s.scan_id}
-                        onChange={() => setBeforeId(s.scan_id)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="radio"
-                        name="after"
-                        aria-label={`${t.after}: ${s.source_file}`}
-                        checked={afterId === s.scan_id}
-                        onChange={() => setAfterId(s.scan_id)}
-                      />
-                    </td>
+                    {canCompare && (
+                      <td>
+                        <input
+                          type="radio"
+                          name="before"
+                          aria-label={`${t.before}: ${s.source_file}`}
+                          checked={beforeId === s.scan_id}
+                          onChange={() => setBeforeId(s.scan_id)}
+                        />
+                      </td>
+                    )}
+                    {canCompare && (
+                      <td>
+                        <input
+                          type="radio"
+                          name="after"
+                          aria-label={`${t.after}: ${s.source_file}`}
+                          checked={afterId === s.scan_id}
+                          onChange={() => setAfterId(s.scan_id)}
+                        />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button
-            type="button"
-            className="button primary"
-            disabled={beforeId === null || afterId === null || beforeId === afterId}
-            onClick={compare}
-          >
-            {t.compareButton}
-          </button>
+          {canCompare && (
+            <button
+              type="button"
+              className="button primary"
+              disabled={beforeId === null || afterId === null || beforeId === afterId}
+              onClick={compare}
+            >
+              {t.compareButton}
+            </button>
+          )}
         </Panel>
       )}
 

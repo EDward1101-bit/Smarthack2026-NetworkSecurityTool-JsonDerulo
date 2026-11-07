@@ -4,6 +4,7 @@ import { TEXT } from "./text.js";
 import StatusPage from "./pages/StatusPage.jsx";
 import DevicesPage from "./pages/DevicesPage.jsx";
 import ProblemsPage from "./pages/ProblemsPage.jsx";
+import AskPage from "./pages/AskPage.jsx";
 import AnalysePage from "./pages/AnalysePage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
@@ -13,6 +14,7 @@ const MENU = [
   { key: "status", label: "menuStatus" },
   { key: "devices", label: "menuDevices" },
   { key: "problems", label: "menuProblems" },
+  { key: "ask", label: "menuAsk" },
   { key: "analyse", label: "menuAnalyse" },
   { key: "history", label: "menuHistory" },
   { key: "settings", label: "menuSettings" },
@@ -158,7 +160,7 @@ export default function App() {
         </nav>
 
         <main id="main" className="content" tabIndex={-1}>
-          {scan && ["status", "devices", "problems"].includes(page) && (
+          {scan && ["status", "devices", "problems", "ask"].includes(page) && (
             <p className="viewing">
               {t.viewing}: <strong>{scan.file}</strong>
             </p>
@@ -169,6 +171,7 @@ export default function App() {
             <DevicesPage {...common} selectedDevice={selectedDevice} setSelectedDevice={setSelectedDevice} />
           )}
           {page === "problems" && <ProblemsPage {...common} showDevice={showDevice} />}
+          {page === "ask" && <AskPage {...common} />}
           {page === "analyse" && (
             <AnalysePage {...common} results={results} addResults={addResults} showFile={showFile} />
           )}

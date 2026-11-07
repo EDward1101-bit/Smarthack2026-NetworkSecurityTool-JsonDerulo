@@ -361,9 +361,9 @@ def _fallback(reason, findings_csv, scores_csv, lang, status=None):
 
 
 def _fallback_summary(findings_csv, scores_csv, lang):
-    intro = ("Free-text questions are unavailable right now. Pick one of the questions below."
+    intro = ("Free-text questions are unavailable right now. Pick one of the quick questions."
              if lang == "en" else
-             "Întrebările libere nu sunt disponibile acum. Alege una dintre întrebările de mai jos.")
+             "Întrebările libere nu sunt disponibile acum. Alege una dintre întrebările rapide.")
     return intro + "\n" + answer_preset("first", findings_csv, scores_csv, lang)
 
 
