@@ -1,0 +1,307 @@
+{
+    "TELNET_OPEN": {
+        "severity": "High",
+        "description": {
+            "en": "Your device has a very old door open called Telnet. Anyone on your network can read your passwords because they are not hidden.",
+            "ro": "Dispozitivul are o ușă foarte veche deschisă, numită Telnet. Oricine din rețeaua ta îți poate citi parolele pentru că nu sunt ascunse."
+        },
+        "fixes": {
+            "en": [
+                "Log into the device's settings menu.",
+                "Look for 'Remote Management' or 'Administration'.",
+                "Turn off 'Telnet'.",
+                "Turn on 'SSH' instead if you need to log in from far away."
+            ],
+            "ro": [
+                "Intră în meniul de setări al dispozitivului.",
+                "Caută 'Remote Management' (Management de la distanță) sau 'Administration' (Administrare).",
+                "Oprește 'Telnet'.",
+                "Pornește 'SSH' în schimb, dacă trebuie să te conectezi de la distanță."
+            ]
+        }
+    },
+    "RDP_EXPOSED": {
+        "severity": "High",
+        "description": {
+            "en": "Your computer is sharing its screen with the whole network. A bad person could guess your password and take control of your mouse and keyboard.",
+            "ro": "Calculatorul tău își împarte ecranul cu toată rețeaua. O persoană rău intenționată ți-ar putea ghici parola și prelua controlul asupra mouse-ului și tastaturii."
+        },
+        "fixes": {
+            "en": [
+                "On your Windows computer, open Settings.",
+                "Click on 'System', then find 'Remote Desktop'.",
+                "Turn the switch to 'Off'.",
+                "If you need it for work, ask your IT team to set up a VPN first."
+            ],
+            "ro": [
+                "Pe calculatorul tău cu Windows, deschide Setări.",
+                "Dă click pe 'Sistem', apoi găsește 'Remote Desktop' (Desktop la distanță).",
+                "Oprește comutatorul pe 'Off'.",
+                "Dacă ai nevoie pentru muncă, cere echipei tale de IT să configureze un VPN mai întâi."
+            ]
+        }
+    },
+    "VNC_EXPOSED": {
+        "severity": "High",
+        "description": {
+            "en": "Your device is letting anyone on the network ask to see its screen. Without a strong password, a stranger can watch what you do.",
+            "ro": "Dispozitivul tău permite oricui din rețea să ceară să-i vadă ecranul. Fără o parolă puternică, un străin poate urmări ce faci."
+        },
+        "fixes": {
+            "en": [
+                "Find the screen sharing app on your computer (like VNC Server or Screen Sharing on Mac).",
+                "Turn off screen sharing if you are not using it.",
+                "If you must use it, go to its settings and set a very long, new password."
+            ],
+            "ro": [
+                "Găsește aplicația de partajare a ecranului pe calculatorul tău (cum ar fi VNC Server sau Screen Sharing pe Mac).",
+                "Oprește partajarea ecranului dacă nu o folosești.",
+                "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă."
+            ]
+        }
+    },
+    "DB_EXPOSED": {
+        "severity": "High",
+        "description": {
+            "en": "Your database, which stores important information, is visible to everyone on your Wi-Fi. This means someone could steal or delete your data.",
+            "ro": "Baza ta de date, care stochează informații importante, este vizibilă pentru toată lumea de pe Wi-Fi. Asta înseamnă că cineva ți-ar putea fura sau șterge datele."
+        },
+        "fixes": {
+            "en": [
+                "Open the settings file for your database (like my.cnf or postgresql.conf).",
+                "Find the line that says 'bind-address'.",
+                "Change it to '127.0.0.1' so it only listens to itself.",
+                "Restart the database program."
+            ],
+            "ro": [
+                "Deschide fișierul de setări pentru baza ta de date (cum ar fi my.cnf sau postgresql.conf).",
+                "Găsește linia care spune 'bind-address'.",
+                "Schimb-o în '127.0.0.1' ca să asculte doar de sine însăși.",
+                "Repornește programul bazei de date."
+            ]
+        }
+    },
+    "CAMERA_STREAM_EXPOSED": {
+        "severity": "High",
+        "description": {
+            "en": "Your security camera is sharing its video feed with the network. If someone breaks into your Wi-Fi, they can watch the camera.",
+            "ro": "Camera ta de securitate își partajează înregistrarea video cu rețeaua. Dacă cineva îți sparge Wi-Fi-ul, se poate uita la cameră."
+        },
+        "fixes": {
+            "en": [
+                "Open the app on your phone that controls the camera.",
+                "Go to the camera's security settings.",
+                "Turn off 'RTSP' or 'Local Stream' if you only view it through the cloud.",
+                "Change the camera's admin password."
+            ],
+            "ro": [
+                "Deschide aplicația de pe telefon care controlează camera.",
+                "Mergi la setările de securitate ale camerei.",
+                "Oprește 'RTSP' sau 'Local Stream' dacă o vizualizezi doar prin cloud.",
+                "Schimbă parola de administrator a camerei."
+            ]
+        }
+    },
+    "OUTDATED_SERVICE": {
+        "severity": "High",
+        "description": {
+            "en": "A program on your device is very old and has known problems. Hackers already know exactly how to break into this old version.",
+            "ro": "Un program de pe dispozitivul tău este foarte vechi și are probleme cunoscute. Hackerii știu deja exact cum să spargă această versiune veche."
+        },
+        "fixes": {
+            "en": [
+                "Find out which device has this old software from the scan details.",
+                "Log into that device and check for system updates.",
+                "Install the newest firmware or software update.",
+                "If the device can no longer be updated, you should disconnect it from the network."
+            ],
+            "ro": [
+                "Află ce dispozitiv are acest software vechi din detaliile scanării.",
+                "Conectează-te la acel dispozitiv și verifică actualizările de sistem.",
+                "Instalează cel mai nou firmware sau actualizare de software.",
+                "Dacă dispozitivul nu mai poate fi actualizat, ar trebui să-l deconectezi de la rețea."
+            ]
+        }
+    },
+    "FTP_CLEARTEXT": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your device uses an old way to share files called FTP. Any files or passwords you send this way are not hidden and can be read by others.",
+            "ro": "Dispozitivul tău folosește o metodă veche de a partaja fișiere numită FTP. Orice fișiere sau parole trimiți în acest fel nu sunt ascunse și pot fi citite de alții."
+        },
+        "fixes": {
+            "en": [
+                "Go to the settings of your router or storage drive.",
+                "Find the 'File Sharing' or 'FTP' section.",
+                "Turn off 'FTP'.",
+                "Use 'SFTP' or a cloud drive instead for sharing files."
+            ],
+            "ro": [
+                "Mergi la setările routerului sau unității tale de stocare.",
+                "Găsește secțiunea 'File Sharing' (Partajare fișiere) sau 'FTP'.",
+                "Oprește 'FTP'.",
+                "Folosește 'SFTP' sau o unitate cloud în schimb pentru partajarea fișierelor."
+            ]
+        }
+    },
+    "HTTP_ADMIN_CLEARTEXT": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your router's settings page is missing the 'secure padlock' in the browser. When you type your password, someone on the network could steal it.",
+            "ro": "Paginii de setări a routerului tău îi lipsește 'lacătul sigur' din browser. Când îți tastezi parola, cineva din rețea ar putea să o fure."
+        },
+        "fixes": {
+            "en": [
+                "Log into the device's settings page.",
+                "Look for 'Administration' or 'Security'.",
+                "Turn on 'HTTPS Access' or 'Secure Web Access'.",
+                "From now on, only use the secure link (starting with https://) to log in."
+            ],
+            "ro": [
+                "Conectează-te la pagina de setări a dispozitivului.",
+                "Caută 'Administration' (Administrare) sau 'Security' (Securitate).",
+                "Pornește 'HTTPS Access' (Acces HTTPS) sau 'Secure Web Access' (Acces Web Sigur).",
+                "De acum înainte, folosește doar linkul sigur (care începe cu https://) pentru a te conecta."
+            ]
+        }
+    },
+    "SMB_EXPOSED": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your Windows computer is sharing its files with the entire network. If a virus gets on one computer, it can easily spread through these open folders.",
+            "ro": "Calculatorul tău cu Windows își partajează fișierele cu întreaga rețea. Dacă un virus ajunge pe un calculator, se poate răspândi cu ușurință prin aceste foldere deschise."
+        },
+        "fixes": {
+            "en": [
+                "On Windows, go to 'Settings' then 'Network & Internet'.",
+                "Change your network profile from 'Private' to 'Public'.",
+                "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'."
+            ],
+            "ro": [
+                "Pe Windows, mergi la 'Setări', apoi 'Rețea și internet'.",
+                "Schimbă profilul rețelei tale din 'Privat' în 'Public'.",
+                "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'."
+            ]
+        }
+    },
+    "MQTT_EXPOSED": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your smart home brain is talking to its devices without asking for a password. Someone else could send a message to turn off your lights or unlock a door.",
+            "ro": "Creierul casei tale inteligente vorbește cu dispozitivele sale fără a cere o parolă. Altcineva ar putea trimite un mesaj pentru a-ți stinge luminile sau a-ți debloca o ușă."
+        },
+        "fixes": {
+            "en": [
+                "Open your smart home hub (like Home Assistant or Mosquitto).",
+                "Go to the user settings.",
+                "Turn off 'anonymous access'.",
+                "Create a strong username and password for your devices to use."
+            ],
+            "ro": [
+                "Deschide hub-ul casei tale inteligente (cum ar fi Home Assistant sau Mosquitto).",
+                "Mergi la setările utilizatorului.",
+                "Oprește 'accesul anonim'.",
+                "Creează un nume de utilizator și o parolă puternice pentru ca dispozitivele tale să le folosească."
+            ]
+        }
+    },
+    "UPNP_EXPOSED": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your device has a feature that lets it automatically punch holes in your router's security shield. This makes it too easy for outside hackers to get in.",
+            "ro": "Dispozitivul tău are o funcție care îi permite să facă automat găuri în scutul de securitate al routerului tău. Asta face prea ușor pentru hackerii din afară să intre."
+        },
+        "fixes": {
+            "en": [
+                "Log into your internet router's settings page.",
+                "Look for 'Advanced Settings' or 'WAN'.",
+                "Find the 'UPnP' setting.",
+                "Turn 'UPnP' off completely."
+            ],
+            "ro": [
+                "Conectează-te la pagina de setări a routerului tău de internet.",
+                "Caută 'Advanced Settings' (Setări avansate) sau 'WAN'.",
+                "Găsește setarea 'UPnP'.",
+                "Oprește 'UPnP' complet."
+            ]
+        }
+    },
+    "SNMP_EXPOSED": {
+        "severity": "Medium",
+        "description": {
+            "en": "Your device is broadcasting detailed technical information about itself to everyone. Hackers use this information to figure out how to break in.",
+            "ro": "Dispozitivul tău transmite tuturor informații tehnice detaliate despre sine. Hackerii folosesc aceste informații pentru a-și da seama cum să spargă sistemul."
+        },
+        "fixes": {
+            "en": [
+                "Go to the device's administration page.",
+                "Look for 'Network Management' or 'SNMP'.",
+                "Turn off the SNMP service.",
+                "If you must use it, change the community string from 'public' to a secret password."
+            ],
+            "ro": [
+                "Mergi la pagina de administrare a dispozitivului.",
+                "Caută 'Network Management' (Management de rețea) sau 'SNMP'.",
+                "Oprește serviciul SNMP.",
+                "Dacă trebuie să-l folosești, schimbă șirul comunității din 'public' într-o parolă secretă."
+            ]
+        }
+    },
+    "PRINTER_RAW_EXPOSED": {
+        "severity": "Low",
+        "description": {
+            "en": "Your printer is accepting print jobs from anyone on the network. A prankster could waste all your paper by printing silly things.",
+            "ro": "Imprimanta ta acceptă sarcini de imprimare de la oricine din rețea. Un farsor ți-ar putea irosi toată hârtia printând prostii."
+        },
+        "fixes": {
+            "en": [
+                "Open the printer's settings menu.",
+                "Look for network or security settings.",
+                "Turn off 'Port 9100' or 'Raw Printing'.",
+                "Make sure 'IPP' or secure printing is enabled instead."
+            ],
+            "ro": [
+                "Deschide meniul de setări al imprimantei.",
+                "Caută setările de rețea sau de securitate.",
+                "Oprește 'Port 9100' sau 'Raw Printing' (Imprimare brută).",
+                "Asigură-te că 'IPP' sau imprimarea sigură este activată în schimb."
+            ]
+        }
+    },
+    "UNKNOWN_DEVICE": {
+        "severity": "Low",
+        "description": {
+            "en": "There is a device on your network that we cannot identify, but it has open doors. This could be a forgotten gadget or an uninvited guest.",
+            "ro": "Există un dispozitiv în rețeaua ta pe care nu îl putem identifica, dar are uși deschise. Acesta ar putea fi un gadget uitat sau un oaspete neinvitat."
+        },
+        "fixes": {
+            "en": [
+                "Look at the IP address of this device in the report.",
+                "Walk around your house and try to figure out what it is (like an old smart bulb).",
+                "If you do not recognize it, log into your router and block its access to the Wi-Fi."
+            ],
+            "ro": [
+                "Uită-te la adresa IP a acestui dispozitiv în raport.",
+                "Plimbă-te prin casă și încearcă să-ți dai seama ce este (cum ar fi un bec inteligent vechi).",
+                "Dacă nu îl recunoști, conectează-te la router și blochează-i accesul la Wi-Fi."
+            ]
+        }
+    },
+    "SSH_OPEN": {
+        "severity": "Info",
+        "description": {
+            "en": "Your device allows secure remote logins. This is usually safe, but it is good to know it is turned on.",
+            "ro": "Dispozitivul tău permite conectări sigure de la distanță. Acest lucru este de obicei sigur, dar e bine să știi că este pornit."
+        },
+        "fixes": {
+            "en": [
+                "No fix is needed if you use this to manage your device.",
+                "If you do not use it, you can turn off the SSH service in the device settings."
+            ],
+            "ro": [
+                "Nu este nevoie de nicio remediere dacă folosești asta pentru a-ți gestiona dispozitivul.",
+                "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului."
+            ]
+        }
+    }
+}
