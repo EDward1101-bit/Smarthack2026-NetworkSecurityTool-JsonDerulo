@@ -267,14 +267,4 @@ They cover the Validation Set answers, broken and hostile files, the guardrail, 
 
 ---
 
-## Honest limitations
-
-- **Device types are a best guess**, based on name, maker and open services. The page always says so and shows why. The guess never changes the findings or the score.
-- **The maker comes from nmap**, which looks up the first half of the MAC address. Phones that use random MAC addresses show up without a maker.
-- **Live scans use `-sT` (full connection) instead of `-sS`** for TCP. Without that, services published by Docker on the scanning laptop itself all looked "filtered". The results on other devices are the same.
-- **IPv4 only, at most a /24 per scan.** That's plenty for a home or small office, and on purpose.
-- **History is per computer.** There's no cloud sync, also on purpose.
-
----
-
 Made with too much coffee and a strict "scan only what you own" rule by team **JsonDerulo**, SmartHack 2026.
