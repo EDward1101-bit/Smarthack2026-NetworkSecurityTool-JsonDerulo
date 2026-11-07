@@ -1,5 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+// Fonts are bundled with the page: nothing is loaded from the internet.
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import App from "./App.jsx";
 import "./styles.css";
 
