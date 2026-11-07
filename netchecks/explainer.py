@@ -1,7 +1,9 @@
 import json
+from pathlib import Path
 
-def load_fallback_explanations(filepath="netchecks/explanations.json"):
+_DEFAULT_PATH = Path(__file__).with_name("explanations.json")
+
+
+def load_fallback_explanations(filepath=_DEFAULT_PATH):
     with open(filepath, "r", encoding="utf-8") as f:
         return json.load(f)
-
-# need to write llm calls, this is only the fallback for now

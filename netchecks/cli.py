@@ -26,12 +26,18 @@ def finding_sort_key(f):
 
 
 def export_folder(folder_path, out_dir="."):
+    xml_files = sorted(n for n in os.listdir(folder_path) if n.lower().endswith(".xml"))
+    export_files([os.path.join(folder_path, n) for n in xml_files], out_dir)
+
+
+def export_files(paths, out_dir="."):
+    """Parse each scan file and write findings.csv / scores.csv into out_dir."""
     findings = []
     scores_data = []
 
-    xml_files = sorted(n for n in os.listdir(folder_path) if n.lower().endswith(".xml"))
-    for filename in xml_files:
-        result = parse_scan_file(os.path.join(folder_path, filename))
+    for path in paths:
+        filename = os.path.basename(path)
+        result = parse_scan_file(path)
 
         if "error" in result:
             scores_data.append([filename, "ERROR"])
@@ -82,6 +88,7 @@ def main():
         if "error" in result:
             sys.exit("ERROR: nmap output could not be parsed.")
         print(f"{len(result['findings'])} findings, network score {result['score']}")
+        export_files([out], args.out_dir)
 
     else:
         parser.print_help()

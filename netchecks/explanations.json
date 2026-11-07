@@ -1,6 +1,10 @@
 {
     "TELNET_OPEN": {
         "severity": "High",
+        "title": {
+            "en": "Old, unsafe remote login (Telnet)",
+            "ro": "Acces de la distanță vechi și nesigur (Telnet)"
+        },
         "description": {
             "en": "Your device has a very old door open called Telnet. Anyone on your network can read your passwords because they are not hidden.",
             "ro": "Dispozitivul are o ușă foarte veche deschisă, numită Telnet. Oricine din rețeaua ta îți poate citi parolele pentru că nu sunt ascunse."
@@ -22,6 +26,10 @@
     },
     "RDP_EXPOSED": {
         "severity": "High",
+        "title": {
+            "en": "Remote desktop open on the network",
+            "ro": "Desktop la distanță deschis în rețea"
+        },
         "description": {
             "en": "Your computer is sharing its screen with the whole network. A bad person could guess your password and take control of your mouse and keyboard.",
             "ro": "Calculatorul tău își împarte ecranul cu toată rețeaua. O persoană rău intenționată ți-ar putea ghici parola și prelua controlul asupra mouse-ului și tastaturii."
@@ -43,6 +51,10 @@
     },
     "VNC_EXPOSED": {
         "severity": "High",
+        "title": {
+            "en": "Screen sharing open on the network (VNC)",
+            "ro": "Partajare de ecran deschisă în rețea (VNC)"
+        },
         "description": {
             "en": "Your device is letting anyone on the network ask to see its screen. Without a strong password, a stranger can watch what you do.",
             "ro": "Dispozitivul tău permite oricui din rețea să ceară să-i vadă ecranul. Fără o parolă puternică, un străin poate urmări ce faci."
@@ -62,6 +74,10 @@
     },
     "DB_EXPOSED": {
         "severity": "High",
+        "title": {
+            "en": "Database open on the network",
+            "ro": "Bază de date deschisă în rețea"
+        },
         "description": {
             "en": "Your database, which stores important information, is visible to everyone on your Wi-Fi. This means someone could steal or delete your data.",
             "ro": "Baza ta de date, care stochează informații importante, este vizibilă pentru toată lumea de pe Wi-Fi. Asta înseamnă că cineva ți-ar putea fura sau șterge datele."
@@ -83,6 +99,10 @@
     },
     "CAMERA_STREAM_EXPOSED": {
         "severity": "High",
+        "title": {
+            "en": "Camera video open on the network",
+            "ro": "Video de la cameră deschis în rețea"
+        },
         "description": {
             "en": "Your security camera is sharing its video feed with the network. If someone breaks into your Wi-Fi, they can watch the camera.",
             "ro": "Camera ta de securitate își partajează înregistrarea video cu rețeaua. Dacă cineva îți sparge Wi-Fi-ul, se poate uita la cameră."
@@ -104,6 +124,10 @@
     },
     "OUTDATED_SERVICE": {
         "severity": "High",
+        "title": {
+            "en": "Old software that needs an update",
+            "ro": "Program vechi care trebuie actualizat"
+        },
         "description": {
             "en": "A program on your device is very old and has known problems. Hackers already know exactly how to break into this old version.",
             "ro": "Un program de pe dispozitivul tău este foarte vechi și are probleme cunoscute. Hackerii știu deja exact cum să spargă această versiune veche."
@@ -125,6 +149,10 @@
     },
     "FTP_CLEARTEXT": {
         "severity": "Medium",
+        "title": {
+            "en": "File sharing without encryption (FTP)",
+            "ro": "Transfer de fișiere fără criptare (FTP)"
+        },
         "description": {
             "en": "Your device uses an old way to share files called FTP. Any files or passwords you send this way are not hidden and can be read by others.",
             "ro": "Dispozitivul tău folosește o metodă veche de a partaja fișiere numită FTP. Orice fișiere sau parole trimiți în acest fel nu sunt ascunse și pot fi citite de alții."
@@ -146,6 +174,10 @@
     },
     "HTTP_ADMIN_CLEARTEXT": {
         "severity": "Medium",
+        "title": {
+            "en": "Settings page without encryption",
+            "ro": "Pagină de setări fără criptare"
+        },
         "description": {
             "en": "Your router's settings page is missing the 'secure padlock' in the browser. When you type your password, someone on the network could steal it.",
             "ro": "Paginii de setări a routerului tău îi lipsește 'lacătul sigur' din browser. Când îți tastezi parola, cineva din rețea ar putea să o fure."
@@ -167,6 +199,10 @@
     },
     "SMB_EXPOSED": {
         "severity": "Medium",
+        "title": {
+            "en": "Shared folders open on the network",
+            "ro": "Foldere partajate deschise în rețea"
+        },
         "description": {
             "en": "Your Windows computer is sharing its files with the entire network. If a virus gets on one computer, it can easily spread through these open folders.",
             "ro": "Calculatorul tău cu Windows își partajează fișierele cu întreaga rețea. Dacă un virus ajunge pe un calculator, se poate răspândi cu ușurință prin aceste foldere deschise."
@@ -186,6 +222,10 @@
     },
     "MQTT_EXPOSED": {
         "severity": "Medium",
+        "title": {
+            "en": "Smart-home messages open on the network (MQTT)",
+            "ro": "Mesaje smart-home deschise în rețea (MQTT)"
+        },
         "description": {
             "en": "Your smart home brain is talking to its devices without asking for a password. Someone else could send a message to turn off your lights or unlock a door.",
             "ro": "Creierul casei tale inteligente vorbește cu dispozitivele sale fără a cere o parolă. Altcineva ar putea trimite un mesaj pentru a-ți stinge luminile sau a-ți debloca o ușă."
@@ -207,6 +247,10 @@
     },
     "UPNP_EXPOSED": {
         "severity": "Medium",
+        "title": {
+            "en": "Devices can open doors in your router by themselves (UPnP)",
+            "ro": "Dispozitivele pot deschide singure uși în router (UPnP)"
+        },
         "description": {
             "en": "Your device has a feature that lets it automatically punch holes in your router's security shield. This makes it too easy for outside hackers to get in.",
             "ro": "Dispozitivul tău are o funcție care îi permite să facă automat găuri în scutul de securitate al routerului tău. Asta face prea ușor pentru hackerii din afară să intre."
@@ -228,6 +272,10 @@
     },
     "SNMP_EXPOSED": {
         "severity": "Medium",
+        "title": {
+            "en": "Device information open on the network (SNMP)",
+            "ro": "Informații despre dispozitiv deschise în rețea (SNMP)"
+        },
         "description": {
             "en": "Your device is broadcasting detailed technical information about itself to everyone. Hackers use this information to figure out how to break in.",
             "ro": "Dispozitivul tău transmite tuturor informații tehnice detaliate despre sine. Hackerii folosesc aceste informații pentru a-și da seama cum să spargă sistemul."
@@ -249,6 +297,10 @@
     },
     "PRINTER_RAW_EXPOSED": {
         "severity": "Low",
+        "title": {
+            "en": "Printer accepts jobs from anyone",
+            "ro": "Imprimanta acceptă lucrări de la oricine"
+        },
         "description": {
             "en": "Your printer is accepting print jobs from anyone on the network. A prankster could waste all your paper by printing silly things.",
             "ro": "Imprimanta ta acceptă sarcini de imprimare de la oricine din rețea. Un farsor ți-ar putea irosi toată hârtia printând prostii."
@@ -270,6 +322,10 @@
     },
     "UNKNOWN_DEVICE": {
         "severity": "Low",
+        "title": {
+            "en": "Unknown device on your network",
+            "ro": "Dispozitiv necunoscut în rețea"
+        },
         "description": {
             "en": "There is a device on your network that we cannot identify, but it has open doors. This could be a forgotten gadget or an uninvited guest.",
             "ro": "Există un dispozitiv în rețeaua ta pe care nu îl putem identifica, dar are uși deschise. Acesta ar putea fi un gadget uitat sau un oaspete neinvitat."
@@ -289,6 +345,10 @@
     },
     "SSH_OPEN": {
         "severity": "Info",
+        "title": {
+            "en": "Secure remote login is turned on (SSH)",
+            "ro": "Acces securizat de la distanță pornit (SSH)"
+        },
         "description": {
             "en": "Your device allows secure remote logins. This is usually safe, but it is good to know it is turned on.",
             "ro": "Dispozitivul tău permite conectări sigure de la distanță. Acest lucru este de obicei sigur, dar e bine să știi că este pornit."
