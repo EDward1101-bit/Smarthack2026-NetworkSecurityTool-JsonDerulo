@@ -227,6 +227,33 @@ def default_scan_out():
     return os.path.join(DEFAULT_OUT_DIR, "scans", f"scan-{stamp}.xml")
 
 
+def run_report(path, args):
+    """FR-14: one-page PDF report for one scan file.
+
+    Without --network the report covers this file only. With --network the scan
+    is saved in the history under that label, and the report also shows what
+    changed since the previous scan of the same network.
+    """
+    try:
+        from netchecks import report   # needs fpdf2; imported here so --export never depends on it
+    except ImportError:
+        sys.exit("ERROR: the PDF report needs fpdf2. Run: pip install -r requirements.txt")
+    lang = args.lang
+    with HistoryStore(None if args.network else ":memory:") as store:
+        try:
+            saved = history.import_scan(store, path, args.network)
+        except history.HistoryError as e:
+            sys.exit(f"ERROR: {e}")
+        scan = history.get_scan(store, saved["scan_id"])
+        pdf = report.build_report(scan, saved["diff"], lang)
+    out = args.report_out or os.path.join(
+        "output", "reports", report.report_filename(scan["source_file"], lang))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "wb") as f:
+        f.write(pdf)
+    print(f"Report saved: {out} (score {scan['score']}, {sum(len(h['findings']) for h in scan['hosts'])} problems)")
+
+
 def main():
     load_env_file()  # settings from <repo>/.env; variables already set in the shell win
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
@@ -247,6 +274,12 @@ def main():
                              "delete-all (needs --confirm). DB: $NETCHECK_DB or data/history.db")
     parser.add_argument("--network", help="Network label for history (default: the scanned subnet)")
     parser.add_argument("--json", action="store_true", help="History output as JSON")
+    parser.add_argument("--report", metavar="FILE",
+                        help="One-page PDF report for a scan file, to send to your IT supplier "
+                             "(add --network LABEL to also compare with the previous scan)")
+    parser.add_argument("--report-out", metavar="PDF",
+                        help="Where to save the report (default: output/reports/netcheck-report-<file>-<lang>.pdf)")
+    parser.add_argument("--lang", choices=("en", "ro"), default="en", help="Language of the report")
 
     args = parser.parse_args()
 
@@ -255,6 +288,9 @@ def main():
 
     elif args.history:
         run_history(args.history, args)
+
+    elif args.report:
+        run_report(args.report, args)
 
     elif args.scan is not None:
         try:

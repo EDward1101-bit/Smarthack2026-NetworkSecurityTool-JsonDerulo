@@ -102,6 +102,8 @@ export const TEXT = {
     fixFirstTitle: "Fix this first",
     fixFirstIntro: "This device has the most serious problems on your network:",
     seeDevice: "See everything about this device",
+    downloadReport: "Download report (PDF)",
+    downloadReportHint: "One page you can send to the person who looks after your network.",
     nothingToFix: "No problems were found. There is nothing to fix.",
 
     // devices page
@@ -305,6 +307,8 @@ export const TEXT = {
     fixFirstTitle: "Rezolvă mai întâi asta",
     fixFirstIntro: "Acest dispozitiv are cele mai grave probleme din rețeaua ta:",
     seeDevice: "Vezi tot despre acest dispozitiv",
+    downloadReport: "Descarcă raportul (PDF)",
+    downloadReportHint: "O pagină pe care o poți trimite persoanei care se ocupă de rețeaua ta.",
     nothingToFix: "Nu s-au găsit probleme. Nu este nimic de rezolvat.",
 
     devicesTitle: "Dispozitivele din rețeaua ta",

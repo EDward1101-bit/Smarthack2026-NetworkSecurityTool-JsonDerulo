@@ -20,6 +20,7 @@ Built in 24 hours at SmartHack 2026 for the R Systems challenge *Secure Networks
 | 💬 **Understand it** | Each problem is explained in at most two short sentences, in English and Romanian, with no jargon left unexplained. |
 | 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem sits at the top under **"Fix this first"**. |
 | 📈 **Prove it** | Every scan is saved on your computer. Compare any two and see what got fixed, what is new, and how the score moved. |
+| 📄 **Share it** | One click gives you a one-page PDF report to send to whoever fixes your network: the score, what to fix first, every problem and every device. |
 | 🛑 **Stay honest** | NetCheck refuses to scan anything that isn't your own network. You can't talk it into it. |
 
 The score starts at 100 and loses points for every problem found. 80 or more is green, 50 to 79 is "needs attention", and below 50 means it's time to get the screwdriver out.
@@ -115,6 +116,27 @@ python -m netchecks --history delete-all --confirm
 ```
 
 The diff spells it all out: new or missing devices, ports that opened or closed, problems fixed, problems still open, and the score change. When a new device or a newly opened port shows up, it's flagged as an alert.
+
+### 5. A one-page PDF for your IT person
+
+Sometimes the fix isn't yours to make. Maybe a cousin set up your router, or a company looks after the office network. For those moments there's a report you can simply forward.
+
+In the web page, open a scan and press **Download report (PDF)** at the top of **Status**. The report comes in whichever language the page is set to. From the terminal:
+
+```bash
+python -m netchecks --report validation_set/V4_legacy.xml --lang ro
+```
+
+It's saved in `output/reports/`, a folder that is never committed. On one A4 page you get:
+
+- the score;
+- the one thing to fix first, with its steps;
+- every problem, worst first, with what the scan saw;
+- every device, with its MAC address partly hidden.
+
+If the scan was saved with a network label (`--network lab`), the report also shows what changed since the previous scan of that network: the score before and after, and which problems got fixed. That makes it a ready-made before/after page for an insurer or an IT supplier.
+
+The report comes only from the scan and our fixed rules. No AI touches it.
 
 ---
 
@@ -275,6 +297,7 @@ The seven live checks from the brief, in order:
 | `netchecks/history.py`, `db.py`, `matching.py` | Saved scans, before/after diffs, recognising the same device across scans |
 | `netchecks/devicetype.py` | The "what kind of device is this?" guess |
 | `netchecks/assistant.py` | The question-and-answer helper (optional AI, always with a built-in fallback) |
+| `netchecks/report.py` | The one-page PDF report |
 | `netchecks/explanations.json` | Plain-language explanations and fix steps, EN + RO |
 | `netchecks/web/` | The small web server behind the page |
 | `frontend/` | The web page (React) |
@@ -308,6 +331,7 @@ They cover:
 - history and device matching;
 - network detection and the port list;
 - device-type guesses;
+- the PDF report: it fits one page for every practice file in both languages, and it shows only masked MAC addresses;
 - the AI helper's privacy and safety checks;
 - the length and language rules for every explanation.
 

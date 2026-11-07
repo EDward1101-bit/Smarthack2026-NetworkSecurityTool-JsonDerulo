@@ -44,6 +44,11 @@ export function deleteHistory() {
   return request("/api/history", { method: "DELETE" });
 }
 
+// FR-14: link to the one-page PDF report of a saved scan, in the page's language.
+export function reportUrl(scanId, lang) {
+  return `/api/report/${encodeURIComponent(scanId)}?lang=${lang === "ro" ? "ro" : "en"}`;
+}
+
 // { ai_available, presets: [{ id, text: { en, ro } }] }
 export function getAssistantInfo() {
   return request("/api/assistant");

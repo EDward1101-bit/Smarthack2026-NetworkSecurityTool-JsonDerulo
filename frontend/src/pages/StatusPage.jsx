@@ -3,6 +3,7 @@ import NoScan from "../components/NoScan.jsx";
 import ProblemCard from "../components/ProblemCard.jsx";
 import SeverityLabel from "../components/SeverityLabel.jsx";
 import { countBySeverity, deviceLabel, scoreRating } from "../format.js";
+import { reportUrl } from "../api.js";
 
 // The first page: answers "how safe is my network, and what do I fix first?"
 export default function StatusPage({ t, lang, scan, explanations, goTo, showDevice }) {
@@ -22,6 +23,15 @@ export default function StatusPage({ t, lang, scan, explanations, goTo, showDevi
   return (
     <>
       <h1 className="page-title">{t.menuStatus}</h1>
+
+      {scan.scan_id != null && (
+        <div className="report-bar">
+          <a className="button primary" href={reportUrl(scan.scan_id, lang)} download>
+            {t.downloadReport}
+          </a>
+          <span>{t.downloadReportHint}</span>
+        </div>
+      )}
 
       <div className="two-columns">
         <Panel title={t.scoreTitle}>

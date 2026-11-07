@@ -293,6 +293,21 @@ h4 {
   background: var(--teal-dark);
 }
 
+/* a link that looks like a button (e.g. the PDF report download) */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.report-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 20px;
+}
+
 .button.danger {
   border-color: var(--bad);
   color: var(--bad);

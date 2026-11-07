@@ -12,7 +12,7 @@ import re
 import tempfile
 from dataclasses import asdict
 
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Response, UploadFile
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -113,6 +113,7 @@ def analyse_and_save(path, display_name, network=None):
         return result
     with HistoryStore() as store:
         saved = history.import_scan(store, path, network)
+    result["scan_id"] = saved["scan_id"]   # used for the PDF report (FR-14)
     diff = saved["diff"]
     if diff is not None:
         result["changes"] = {
@@ -249,6 +250,29 @@ def history_compare(old: int, new: int):
 def history_delete():
     """NFR-02: one-click delete of the local history (database + MAC salt)."""
     return {"deleted": bool(history.delete_all())}
+
+
+@app.get("/api/report/{scan_id}")
+def report_pdf(scan_id: int, lang: str = "en"):
+    """FR-14: one-page PDF report of a saved scan (plus what changed since the
+    previous scan of the same network), to send to an IT supplier."""
+    try:
+        from netchecks import report   # needs fpdf2; the rest of the app works without it
+    except ImportError:
+        raise HTTPException(503, "The PDF report needs fpdf2: pip install -r requirements.txt")
+    if not os.path.exists(default_path()):
+        raise HTTPException(404, "There is no saved scan with this number.")
+    lang = lang if lang in report.LANGS else "en"
+    with HistoryStore() as store:
+        try:
+            scan = history.get_scan(store, scan_id)
+            diff = history.diff_with_previous(store, scan_id)
+        except history.HistoryError:
+            raise HTTPException(404, "There is no saved scan with this number.")
+    pdf = report.build_report(scan, diff, lang)
+    name = report.report_filename(scan["source_file"], lang)
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 # ---------- FR-12: questions about the scan on screen (netchecks/assistant.py) ----------
