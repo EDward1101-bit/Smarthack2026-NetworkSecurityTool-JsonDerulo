@@ -494,6 +494,89 @@ h4 {
   color: var(--teal-dark);
 }
 
+.fix-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fix-heading .small-heading {
+  margin-right: auto;
+}
+
+.fix-toggle {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 0.9rem;
+}
+
+.os-fixes {
+  margin-top: 8px;
+}
+
+.os-fix {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  background: #f9fbfb;
+}
+
+.os-fix summary {
+  padding: 8px 12px;
+  color: var(--teal-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.os-fix .steps {
+  padding: 4px 28px 8px 36px;
+}
+
+.command-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: #eef4f5;
+}
+
+.command-step code {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.copy-icon {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--teal);
+  background: var(--white);
+  color: var(--teal-dark);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.copy-icon:hover {
+  background: var(--teal-light);
+}
+
+.copy-error {
+  flex-basis: 100%;
+  color: var(--high-text);
+  font-size: 0.85rem;
+}
+
 .steps {
   margin: 0;
   padding-left: 1.5em;
