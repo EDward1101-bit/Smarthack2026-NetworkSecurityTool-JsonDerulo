@@ -275,10 +275,6 @@ def run_scan(target, out_path, confirm, ports=PORTS):
     target=None -> the whole connected subnet. Without confirm=True nmap is not started.
     Raises ScanError on any problem.
     """
-    if os.environ.get("NETCHECK_IN_DOCKER"):
-        # A container only sees Docker's virtual network, never the laptop's Wi-Fi.
-        raise ScanError("live scans do not run inside Docker: the container cannot see your "
-                        "Wi-Fi. Run 'python -m netchecks --scan' on the laptop itself.")
     info, net = resolve_target(target)
     print(describe(info), flush=True)
     print(f"Target: {net} ({net.num_addresses} addresses)", flush=True)

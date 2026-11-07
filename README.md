@@ -29,53 +29,28 @@ The score starts at 100 and loses points for every problem found. 80 or more is 
 
 ## Get it running
 
-### The one-command way (Docker)
-
-If you have [Docker](https://www.docker.com/products/docker-desktop/), nothing else is needed: no Python, no Node, no setup. From the project folder:
-
-```bash
-docker compose up --build
-```
-
-Wait for `Uvicorn running`, then open **http://localhost:8000**. That's the whole app in a single container: the page, the example files, the history, the PDF reports and the AI helper.
-
-A few handy extras:
-
-- **Check a folder of scan files from the terminal:** put the `.xml` files in `input/`, then run the command below. The results land in `output/findings.csv` and `output/scores.csv` on your computer.
-
-  ```bash
-  docker compose run --rm netcheck python -m netchecks --export input
-  ```
-- **AI answers:** put `GEMINI_API_KEY=...` in a `.env` file next to `docker-compose.yml`. It is read when the container starts and never copied into the image.
-- **Stop it:** press `Ctrl+C`. To also wipe the saved history, run `docker compose down -v`.
-
-The page is published on `127.0.0.1` only, so other people on the Wi-Fi can't open it, and inside the container the app runs as a normal user, not as root.
-
-> **Live scans don't run in Docker, on purpose.** A container only sees Docker's own little virtual network, not your Wi-Fi, so the guardrail would rightly refuse anything else. Scanning also needs nmap and admin rights. For a live scan, use the regular setup below. The top bar of the page says when it runs inside Docker.
-
-### The regular way (Python + Node)
-
 You need:
 
 - **Python 3.10 or newer**
-- **Node.js 18 or newer** (only to build the web page once)
+- **Node.js 18 or newer** (only to build the web page)
 - **nmap** (only for live scans of your own network; checking existing scan files doesn't need it). On Windows, install it with Npcap, which the nmap installer offers.
 
-Then, from the project folder, run **one command**:
+Then, from the project folder, **one command** installs everything and starts the app:
 
 ```bash
-pip install -r requirements.txt && npm --prefix frontend install && npm --prefix frontend run build
+python run.py
 ```
 
-> On the old Windows PowerShell (5.1), use `;` instead of `&&`. Git Bash, cmd, macOS and Linux are happy with the line as is.
+The first time it creates a `.venv` folder, installs the Python packages and builds the web page; after that it skips whatever is already done, so it starts in a few seconds. Then open **http://127.0.0.1:8000**. The page only listens on your own computer, so nobody else on the network can open it. Stop it with `Ctrl+C`.
 
-Start it:
+`run.py` also runs every terminal command below, using the `.venv` it set up, so you never have to activate it:
 
 ```bash
-python -m netchecks.web
+python run.py --export validation_set     # same as: python -m netchecks --export validation_set
+python run.py --scan --confirm            # same as: python -m netchecks --scan --confirm
 ```
 
-Now open **http://127.0.0.1:8000**. The page only listens on your own computer, so nobody else on the network can open it.
+> Prefer doing it by hand? `pip install -r requirements.txt`, then `npm --prefix frontend ci && npm --prefix frontend run build`, then `python -m netchecks.web`.
 
 ---
 
@@ -340,7 +315,7 @@ Both `python -m netchecks` and `python -m netchecks.web` read `.env` when they s
 |---|---|---|
 | `NETCHECK_ALLOWLIST` | Extra list of allowed ranges, e.g. `172.20.10.0/28` | none (the connected network only) |
 | `NETCHECK_DB` | Where the history database lives | `data/history.db` |
-| `NETCHECK_HOST`, `NETCHECK_PORT` | Where the web page listens | `127.0.0.1`, `8000` (Docker: `0.0.0.0` inside the container, published on `127.0.0.1` only) |
+| `NETCHECK_PORT` | Port of the web page (it always listens on `127.0.0.1`, this computer only) | `8000` |
 | `GEMINI_API_KEY` | Switches on AI answers to typed questions | none (built-in answers only) |
 | `GEMINI_MODEL` | Which Gemini model to use | `gemini-3.5-flash-lite` |
 

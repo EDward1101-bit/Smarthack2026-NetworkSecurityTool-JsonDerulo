@@ -411,7 +411,7 @@ def render_pdf(data, font="auto"):
     pdf.font(9, color=MUTED)
     pdf.multi_cell(W - 64, 4.4, pdf.txt(data["summary"]), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     # The border is drawn last, around whatever height the text took: wider
-    # fonts (DejaVu on Linux / in Docker) wrap more lines than Arial.
+    # fonts (DejaVu on Linux) wrap more lines than Arial.
     bottom = max(top + 24, pdf.get_y() + 3)
     pdf.set_draw_color(*colour)
     pdf.set_line_width(0.6)
