@@ -35,21 +35,21 @@ export default function ProgressStep() {
   return (
     <>
       <ViewingBar />
-      <h1 className="text-3xl font-bold md:text-5xl">{t.progressTitle}</h1>
-      <p className="mt-3 max-w-2xl text-pretty text-xl">{t.progressIntro}</p>
+      <h1 className="text-center text-3xl font-bold md:text-5xl">{t.progressTitle}</h1>
+      <p className="mx-auto mt-3 max-w-2xl text-pretty text-center text-xl">{t.progressIntro}</p>
 
       {historyError && (
-        <Callout tone="error" icon={CircleX} className="mt-6 max-w-2xl" role="alert">
+        <Callout tone="error" icon={CircleX} className="mx-auto mt-6 max-w-2xl" role="alert">
           <p>{t.serverError}</p>
         </Callout>
       )}
       {!history && !historyError && (
-        <p className="mt-6 flex items-center gap-2">
+        <p className="mt-6 flex items-center justify-center gap-2">
           <Spinner /> {t.loading}
         </p>
       )}
       {history && history.scans.length === 0 && (
-        <section className="card mt-6 max-w-2xl p-6">
+        <section className="card mx-auto mt-8 max-w-2xl p-6 text-center">
           <p className="font-semibold">{t.historyEmpty}</p>
           <button type="button" className="btn btn-primary mt-4" onClick={() => goStep("check")}>
             {t.goToCheck}
@@ -98,7 +98,7 @@ function NetworkHistory({ network, setNetwork }) {
   return (
     <>
       {history.networks.length > 1 && (
-        <div className="mt-6 max-w-2xl">
+        <div className="mx-auto mt-6 max-w-2xl text-center">
           <label htmlFor="network-choice" className="block font-bold">
             {t.historyOf}
           </label>
@@ -122,7 +122,7 @@ function NetworkHistory({ network, setNetwork }) {
       )}
 
       {/* Last check -> this check -> after a new check */}
-      <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {previous && (
           <>
             <ScoreBox label={t.lastTime} score={previous.score} sub={formatShortDate(previous.scanned_at, lang)} />
@@ -139,7 +139,7 @@ function NetworkHistory({ network, setNetwork }) {
       </div>
 
       <section className="card mt-6 p-4 md:p-5" aria-labelledby="chart-title">
-        <h2 id="chart-title" className="font-bold">
+        <h2 id="chart-title" className="text-center font-bold">
           {t.chartLabel} · <span className="font-normal">{networkLabel(network, t)}</span>
         </h2>
         <ScoreChart scans={scans} currentId={current.scan_id} />
@@ -183,9 +183,9 @@ function NetworkHistory({ network, setNetwork }) {
             </section>
           </div>
         )}
-        <div className={hasList ? "lg:pt-10" : "max-w-2xl"}>
+        <div className={`text-center ${hasList ? "lg:pt-10" : "mx-auto max-w-2xl"}`}>
           <p className="text-pretty text-base">{t.proofNote}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
             <button type="button" className="btn btn-primary" onClick={openScan}>
               <Radar className="h-5 w-5" aria-hidden="true" />
               {t.checkAgain}
@@ -205,21 +205,21 @@ function NetworkHistory({ network, setNetwork }) {
       </div>
 
       <section className="mt-12" aria-labelledby="changed-title">
-        <SectionTitle className="text-2xl">
+        <SectionTitle className="text-center text-2xl">
           <span id="changed-title">{t.whatChanged}</span>
         </SectionTitle>
         {!previous && (
-          <Callout tone="muted" icon={Clock} className="mt-3 max-w-3xl">
+          <Callout tone="muted" icon={Clock} className="mx-auto mt-3 max-w-3xl">
             <p>{t.onlyOneScan}</p>
           </Callout>
         )}
         {previous && diffError && (
-          <p className="mt-3 font-semibold" role="alert">
+          <p className="mt-3 text-center font-semibold" role="alert">
             {t.serverError}
           </p>
         )}
         {previous && !diff && !diffError && (
-          <p className="mt-3 flex items-center gap-2">
+          <p className="mt-3 flex items-center justify-center gap-2">
             <Spinner /> {t.loading}
           </p>
         )}
@@ -384,7 +384,7 @@ function Diff({ d }) {
 
   return (
     <div className="mt-4">
-      <p className="flex flex-wrap items-center gap-3 text-xl">
+      <p className="flex flex-wrap items-center justify-center gap-3 text-xl">
         {t.scoreChange}: <b className="text-3xl">{d.score.before}</b>
         <ArrowRight className="h-6 w-6" aria-hidden="true" />
         <b className="text-3xl">{d.score.after}</b>
@@ -421,7 +421,7 @@ function Diff({ d }) {
 
       {/* The lists with nothing in them, in one quiet row: still shown, so "0" is an answer too. */}
       {groups.some((g) => g.items.length === 0) && (
-        <ul className="mt-3 flex flex-wrap gap-2 text-base">
+        <ul className="mt-3 flex flex-wrap justify-center gap-2 text-base">
           {groups
             .filter((g) => g.items.length === 0)
             .map((g) => (
@@ -462,9 +462,9 @@ function CompareAny({ scans }) {
             {t.compareOther}
           </span>
         }
-        summaryClassName="text-xl"
+        summaryClassName="justify-center text-xl"
       >
-        <p className="mt-3 text-base">{t.pickTwo}</p>
+        <p className="mt-3 text-center text-base">{t.pickTwo}</p>
         <div className="card mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-base">
             <thead className="border-b-[3px] border-black bg-zinc-100">
@@ -516,18 +516,20 @@ function CompareAny({ scans }) {
             </tbody>
           </table>
         </div>
-        <button type="button" className="btn btn-primary mt-4" disabled={beforeId === afterId} onClick={compare}>
-          <GitCompareArrows className="h-5 w-5" aria-hidden="true" />
-          {t.compareButton}
-        </button>
+        <div className="mt-4 flex justify-center">
+          <button type="button" className="btn btn-primary" disabled={beforeId === afterId} onClick={compare}>
+            <GitCompareArrows className="h-5 w-5" aria-hidden="true" />
+            {t.compareButton}
+          </button>
+        </div>
         {error && (
-          <p className="mt-3 font-semibold" role="alert">
+          <p className="mt-3 text-center font-semibold" role="alert">
             {t.serverError}
           </p>
         )}
         {result && (
           <div className="mt-6">
-            <h3 className="text-xl font-bold">{t.compareTitle}</h3>
+            <h3 className="text-center text-xl font-bold">{t.compareTitle}</h3>
             <Diff d={result} />
           </div>
         )}

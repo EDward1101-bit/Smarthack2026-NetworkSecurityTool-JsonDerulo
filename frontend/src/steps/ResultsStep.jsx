@@ -1,9 +1,9 @@
 // Step 2: how safe is the network (FR-09), what to fix first, what changed since the
 // last check (FR-13) and every device with its open doors (FR-03, FR-04).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight, BellRing, ChevronDown, CircleCheck, DoorOpen, Download, Equal, PartyPopper, ShieldCheck, Siren,
-  TrendingDown, TrendingUp, TriangleAlert,
+  TrendingDown, TrendingUp, TriangleAlert, X,
 } from "lucide-react";
 import { reportUrl } from "../api.js";
 import { useApp } from "../context.js";
@@ -14,7 +14,9 @@ import {
   worstSeverity,
 } from "../format.js";
 import { ViewingBar } from "../components/Shell.jsx";
-import { Callout, DeviceIcon, Disclosure, SectionTitle, SeverityChip, SeverityMark, SEVERITY_STYLE } from "../ui.jsx";
+import {
+  Callout, DeviceIcon, Dialog, Disclosure, SectionTitle, SeverityChip, SeverityMark, SEVERITY_STYLE,
+} from "../ui.jsx";
 
 const RATING_STYLE = {
   good: { bg: "bg-mint", Icon: ShieldCheck },
@@ -23,31 +25,43 @@ const RATING_STYLE = {
 };
 
 export default function ResultsStep() {
-  const { t, goStep, ordered } = useApp();
+  const { t, scan, goStep, ordered, fixFirstShown } = useApp();
+  const [fixFirstOpen, setFixFirstOpen] = useState(false);
+
+  // "Fix this first" pops up by itself the first time a scan's results are shown,
+  // just after the score has counted up. The button under the score opens it again.
+  useEffect(() => {
+    if (!scan.fix_first || fixFirstShown.has(scan.file)) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      fixFirstShown.add(scan.file);
+      setFixFirstOpen(true);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [scan, fixFirstShown]);
 
   return (
     <>
       <ViewingBar />
-      <div className="grid items-start gap-8 lg:grid-cols-[1.05fr,1fr]">
-        <ScoreHero />
-        <FixFirst />
-      </div>
+      <ScoreHero onOpenFixFirst={() => setFixFirstOpen(true)} />
       <Changes />
       <Devices />
       {ordered.length > 0 && (
-        <div className="mt-10">
+        <div className="mt-12 flex justify-center">
           <button type="button" className="btn btn-primary" onClick={() => goStep("fix")}>
             {t.startFixing}
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       )}
+      {scan.fix_first && <FixFirstDialog open={fixFirstOpen} onClose={() => setFixFirstOpen(false)} />}
     </>
   );
 }
 
 // ---------- the score ----------
-function ScoreHero() {
+function ScoreHero({ onOpenFixFirst }) {
   const { t, lang, scan } = useApp();
   const shown = useCountUp(scan.score);
   const rating = scoreRating(scan.score, t);
@@ -58,11 +72,11 @@ function ScoreHero() {
   const marker = Math.min(98, Math.max(2, scan.score));
 
   return (
-    <section aria-labelledby="score-title">
+    <section className="mx-auto max-w-3xl text-center" aria-labelledby="score-title">
       <h1 id="score-title" className="text-base font-bold uppercase tracking-wide">
         {t.yourResult}
       </h1>
-      <div className="mt-1 flex flex-wrap items-end gap-3">
+      <div className="mt-1 flex flex-wrap items-end justify-center gap-3">
         <p className="score-big text-8xl font-bold leading-none tabular-nums">
           <span aria-hidden="true">{shown}</span>
           <span className="sr-only">{scan.score}</span>
@@ -88,7 +102,7 @@ function ScoreHero() {
       </p>
 
       {/* Traffic light: red 0-49, yellow 50-79, green 80-100, with a marker at the score. */}
-      <div className="mt-4 max-w-xl" role="img" aria-label={`${t.scoreBarLabel(scan.score)}: ${rating.label}`}>
+      <div className="mx-auto mt-4 max-w-xl text-left" role="img" aria-label={`${t.scoreBarLabel(scan.score)}: ${rating.label}`}>
         <div className="flex h-6 overflow-hidden rounded-full border-[3px] border-black">
           <span className="flex-[50] bg-coral" />
           <span className="flex-[30] border-x-[3px] border-black bg-sun" />
@@ -119,12 +133,14 @@ function ScoreHero() {
         </div>
       </div>
 
-      <p className="mt-5 max-w-xl text-pretty text-xl font-semibold">
+      <p className="mx-auto mt-5 max-w-2xl text-pretty text-xl font-semibold">
         {t.summarySentence(scan.findings.length, devicesWithProblems, counts.high)}{" "}
         <span className="font-normal">{rating.text}</span>
       </p>
 
-      <ul className="mt-4 flex flex-wrap gap-2">
+      <FixFirstTeaser onOpen={onOpenFixFirst} />
+
+      <ul className="mt-6 flex flex-wrap justify-center gap-2">
         {SEVERITIES.map((level) => (
           <li key={level}>
             <SeverityChip severity={level} t={t} className={counts[level] === 0 ? "opacity-60" : ""}>
@@ -134,38 +150,36 @@ function ScoreHero() {
         ))}
       </ul>
 
-      <Disclosure className="mt-4 max-w-xl" summary={t.scoreHelpTitle}>
+      <Disclosure className="mx-auto mt-4 max-w-xl" summaryClassName="justify-center" summary={t.scoreHelpTitle}>
         <p className="mt-2 text-pretty text-base">{t.scoreHelpText}</p>
       </Disclosure>
 
       {scan.scan_id != null && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-col items-center gap-2">
           <a className="btn btn-secondary btn-sm" href={reportUrl(scan.scan_id, lang)} download>
             <Download className="h-5 w-5" aria-hidden="true" />
             {t.downloadReport}
           </a>
-          <span className="max-w-xs text-base">{t.downloadReportHint}</span>
+          <span className="max-w-sm text-base">{t.downloadReportHint}</span>
         </div>
       )}
     </section>
   );
 }
 
-// ---------- "Fix this first": the answer to "which device is the most dangerous, and what do I do first?" ----------
-function FixFirst() {
-  const { t, lang, scan, explanations, openFix, showDevice, goStep } = useApp();
+// ---------- the button that opens "Fix this first" (or "nothing to fix") ----------
+function FixFirstTeaser({ onOpen }) {
+  const { t, lang, scan, goStep } = useApp();
   const fixFirst = scan.fix_first;
 
   if (!fixFirst) {
     const notes = scan.findings.filter((f) => f.severity === "info").length;
     return (
-      <section className="card bg-mint-soft p-6 shadow-hard" aria-labelledby="fixfirst-title">
-        <PartyPopper className="h-10 w-10" aria-hidden="true" />
-        <h2 id="fixfirst-title" className="mt-3 text-2xl font-bold">
-          {scan.findings.length === 0 ? t.nothingToFix : t.nothingUrgent}
-        </h2>
+      <div className="card mx-auto mt-6 max-w-xl bg-mint-soft p-5 shadow-hard">
+        <PartyPopper className="mx-auto h-9 w-9" aria-hidden="true" />
+        <p className="mt-2 text-xl font-bold">{scan.findings.length === 0 ? t.nothingToFix : t.nothingUrgent}</p>
         {notes > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
             <p>{t.infoNotes(notes)}</p>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => goStep("fix")}>
               {t.readNotes}
@@ -173,70 +187,121 @@ function FixFirst() {
             </button>
           </div>
         )}
-      </section>
+      </div>
     );
   }
 
   const { device, finding } = fixFirst;
+  const style = SEVERITY_STYLE[finding.severity] || SEVERITY_STYLE.info;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      className={`group mx-auto mt-6 flex w-full max-w-xl items-center gap-4 rounded-2xl border-[3px] border-black p-4 text-left shadow-hard transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none ${style.bg}`}
+    >
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-[3px] border-black bg-white">
+        <style.Icon className="h-7 w-7" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xl font-bold">{t.fixFirstButton}</span>
+        <span className="block text-base">
+          {deviceName(device, t)} · {PROBLEM_TITLES[lang][finding.code] || finding.code}
+        </span>
+      </span>
+      <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+    </button>
+  );
+}
+
+// ---------- "Fix this first" pop-up: which device is the most dangerous, and what do I do first? ----------
+function FixFirstDialog({ open, onClose }) {
+  const { t, lang, scan, explanations, openFix, showDevice } = useApp();
+  const { device, finding } = scan.fix_first;
   const text = explanations[finding.code];
   const style = SEVERITY_STYLE[finding.severity] || SEVERITY_STYLE.info;
 
   return (
-    <section className="card overflow-hidden shadow-hard-lg" aria-labelledby="fixfirst-title">
-      <h2
-        id="fixfirst-title"
-        className={`flex items-center gap-2 border-b-[3px] border-black px-5 py-3 text-xl font-bold uppercase tracking-wide ${style.bg}`}
-      >
-        <style.Icon className="h-6 w-6" aria-hidden="true" />
-        {t.fixFirstTitle}
-      </h2>
-      <div className="p-5 md:p-6">
-        <p className="text-base font-semibold">{t.fixFirstIntro}</p>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="icon-tile h-14 w-14 bg-white">
-            <DeviceIcon device={device} className="h-8 w-8" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-2xl font-bold">{deviceName(device, t)}</p>
-            <p className="text-base">
-              <span className="font-mono">{device.ip}</span> · {deviceTypeLabel(device, t)}
-            </p>
-          </div>
+    <Dialog open={open} onClose={onClose} labelledBy="fixfirst-title" wide>
+      <div className="text-lg">
+        <div className={`flex items-center justify-between gap-3 border-b-[3px] border-black px-5 py-3 ${style.bg}`}>
+          <h2 id="fixfirst-title" className="flex items-center gap-2 text-xl font-bold uppercase tracking-wide">
+            <style.Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+            {t.fixFirstTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border-[3px] border-black bg-white p-1 hover:bg-lemon"
+            aria-label={t.close}
+          >
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
         </div>
 
-        <h3 className="mt-5 text-balance text-2xl font-bold">{PROBLEM_TITLES[lang][finding.code] || finding.code}</h3>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <SeverityChip severity={finding.severity} t={t} />
-          {finding.port !== null && (
-            <span className="chip bg-white">
-              <DoorOpen className="h-5 w-5" aria-hidden="true" />
-              {t.port} {finding.port}
+        <div className="p-5 text-center md:p-6">
+          <p className="text-base font-semibold">{t.fixFirstIntro}</p>
+          <div className="mt-2 inline-flex max-w-full items-center gap-3 text-left">
+            <span className="icon-tile h-14 w-14 bg-white">
+              <DeviceIcon device={device} className="h-8 w-8" />
             </span>
-          )}
-        </div>
-        {text && <p className="mt-3 text-pretty">{text.description[lang]}</p>}
-        {text && text.fixes[lang].length > 0 && (
-          <div className="mt-4 flex gap-3 rounded-2xl border-[3px] border-black bg-lemon p-4">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] border-black bg-black font-bold text-sun">
-              1
+            <span className="min-w-0">
+              <span className="block break-words text-2xl font-bold">{deviceName(device, t)}</span>
+              <span className="block text-base">
+                <span className="font-mono">{device.ip}</span> · {deviceTypeLabel(device, t)}
+              </span>
             </span>
-            <p>
-              <b className="block">{t.firstStep}</b>
-              {text.fixes[lang][0]}
-            </p>
           </div>
-        )}
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-primary" onClick={() => openFix(findingKey(finding))}>
-            {t.showMeHow}
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => showDevice(device.ip)}>
-            {t.seeDevice}
-          </button>
+
+          <h3 className="mt-4 text-balance text-2xl font-bold">{PROBLEM_TITLES[lang][finding.code] || finding.code}</h3>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <SeverityChip severity={finding.severity} t={t} />
+            {finding.port !== null && (
+              <span className="chip bg-white">
+                <DoorOpen className="h-5 w-5" aria-hidden="true" />
+                {t.port} {finding.port}
+              </span>
+            )}
+          </div>
+          {text && <p className="mt-3 text-pretty">{text.description[lang]}</p>}
+          {text && text.fixes[lang].length > 0 && (
+            <div className="mt-4 flex gap-3 rounded-2xl border-[3px] border-black bg-lemon p-4 text-left">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] border-black bg-black font-bold text-sun">
+                1
+              </span>
+              <p>
+                <b className="block">{t.firstStep}</b>
+                {text.fixes[lang][0]}
+              </p>
+            </div>
+          )}
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-autofocus
+              onClick={() => {
+                onClose();
+                openFix(findingKey(finding));
+              }}
+            >
+              {t.showMeHow}
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                onClose();
+                showDevice(device.ip);
+              }}
+            >
+              {t.seeDevice}
+            </button>
+          </div>
         </div>
       </div>
-    </section>
+    </Dialog>
   );
 }
 
@@ -256,19 +321,19 @@ function Changes() {
 
   return (
     <section className="mt-12" aria-labelledby="changes-title">
-      <SectionTitle className="text-2xl">
+      <SectionTitle className="text-center text-2xl">
         <span id="changes-title">{t.changesTitle}</span>
       </SectionTitle>
-      <p className="mt-1 text-base">
+      <p className="mt-1 text-center text-base">
         {t.previousScore} <b>{changes.previous_score}/100</b> (<span className="font-mono">{changes.previous_file}</span>).
       </p>
 
       {changes.alerts.length === 0 ? (
-        <Callout tone="ok" icon={CircleCheck} className="mt-3 max-w-3xl">
+        <Callout tone="ok" icon={CircleCheck} className="mx-auto mt-3 max-w-3xl">
           <p className="font-semibold">{t.noNewChanges}</p>
         </Callout>
       ) : (
-        <ul className="mt-3 grid max-w-4xl gap-3 md:grid-cols-2">
+        <ul className="mx-auto mt-3 grid max-w-4xl gap-3 md:grid-cols-2">
           {changes.alerts.map((a, i) => (
             <li key={i} className="card bg-sky p-4" role="status">
               <p className="flex items-center gap-2 font-bold">
@@ -333,10 +398,10 @@ function Devices() {
 
   return (
     <section className="mt-12" aria-labelledby="devices-title">
-      <SectionTitle className="text-2xl" note={t.tapForMore}>
+      <SectionTitle className="text-center text-2xl" note={t.tapForMore}>
         <span id="devices-title">{t.devicesTitle}</span>
       </SectionTitle>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-4 flex flex-wrap justify-center gap-4">
         {scan.devices.map((device) => (
           <DeviceCard
             key={device.ip}
@@ -361,7 +426,7 @@ function DeviceCard({ device, open, onToggle }) {
     <li
       id={`device-${device.ip}`}
       className={`card scroll-mt-40 overflow-hidden transition-shadow ${counted ? "" : "bg-mint-soft"} ${
-        open ? "shadow-hard sm:col-span-2 xl:col-span-3" : "hover:shadow-hard"
+        open ? "w-full shadow-hard" : "w-full hover:shadow-hard sm:w-[calc(50%-0.5rem)] xl:w-[calc((100%-2rem)/3)]"
       }`}
     >
       <button

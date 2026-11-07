@@ -21,13 +21,9 @@ function ro(n, one, few) {
 export const TEXT = {
   en: {
     appName: "NetCheck",
-    appTagline: "Home Wi-Fi safety check",
     skipToContent: "Skip to main content",
     language: "Language",
     askButton: "Ask a question",
-    textSize: "Text size",
-    textBigger: "Make the text bigger",
-    textSmaller: "Make the text smaller",
     loading: "Loading...",
     serverError: "The program is not answering. Make sure it is running, then try again.",
     close: "Close",
@@ -60,6 +56,9 @@ export const TEXT = {
     lookFixTitle: "What to do about it",
     lookFixText: "Simple steps, the most important first",
     lastCheck: (date, score) => `Last check: ${date} · score ${score}/100`,
+    linkResults: "See it in Results",
+    linkFix: "See it in Fix",
+    linkStartFirst: "Start a check below",
 
     liveTitle: "Scan my network now",
     networkFound: "We found your network",
@@ -156,6 +155,7 @@ export const TEXT = {
     downloadReportHint: "One page you can send to the person who looks after your network.",
 
     fixFirstTitle: "Fix this first",
+    fixFirstButton: "What should I fix first?",
     fixFirstIntro: "Most dangerous device",
     firstStep: "First step",
     showMeHow: "Show me how to fix it",
@@ -229,11 +229,6 @@ export const TEXT = {
     // ---------- step 3: Fix ----------
     problemOf: (i, n) => `Problem ${i} of ${n}`,
     goToProblem: (i) => `Go to problem ${i}`,
-    pointsBack: (p) => `+${p} points when fixed`,
-    noPointsLost: "Takes no points away",
-    easy: "Easy to do yourself",
-    mayNeedHelp: "You may want help",
-    onThisComputer: "On this computer",
     onDevice: "On device",
     whatItMeans: "What this means",
     youllNeed: "You’ll need:",
@@ -253,8 +248,6 @@ export const TEXT = {
     windows: "Windows",
     macos: "macOS",
     linux: "Linux",
-    haveQuestion: "Have a question?",
-    somethingElse: "Something else",
     techDetails: "Technical details for your IT person",
     evidence: "What the scan saw",
     noPort: "whole device",
@@ -363,13 +356,9 @@ export const TEXT = {
 
   ro: {
     appName: "NetCheck",
-    appTagline: "Verificarea siguranței Wi-Fi-ului",
     skipToContent: "Sari la conținutul principal",
     language: "Limba",
     askButton: "Pune o întrebare",
-    textSize: "Mărimea textului",
-    textBigger: "Mărește textul",
-    textSmaller: "Micșorează textul",
     loading: "Se încarcă...",
     serverError: "Programul nu răspunde. Verifică dacă este pornit, apoi încearcă din nou.",
     close: "Închide",
@@ -398,6 +387,9 @@ export const TEXT = {
     lookFixTitle: "Ce poți face",
     lookFixText: "Pași simpli, cei mai importanți primii",
     lastCheck: (date, score) => `Ultima verificare: ${date} · scor ${score}/100`,
+    linkResults: "Vezi în Rezultate",
+    linkFix: "Vezi în Reparare",
+    linkStartFirst: "Pornește o verificare mai jos",
 
     liveTitle: "Scanează rețeaua mea acum",
     networkFound: "Am găsit rețeaua ta",
@@ -497,6 +489,7 @@ export const TEXT = {
     downloadReportHint: "O pagină pe care o poți trimite persoanei care se ocupă de rețeaua ta.",
 
     fixFirstTitle: "Rezolvă mai întâi asta",
+    fixFirstButton: "Ce repar mai întâi?",
     fixFirstIntro: "Cel mai periculos dispozitiv",
     firstStep: "Primul pas",
     showMeHow: "Arată-mi cum repar",
@@ -569,11 +562,6 @@ export const TEXT = {
 
     problemOf: (i, n) => `Problema ${i} din ${n}`,
     goToProblem: (i) => `Mergi la problema ${i}`,
-    pointsBack: (p) => `+${p} puncte când e reparată`,
-    noPointsLost: "Nu scade puncte",
-    easy: "Ușor de făcut singur",
-    mayNeedHelp: "Poate ai nevoie de ajutor",
-    onThisComputer: "Pe acest calculator",
     onDevice: "Pe dispozitivul",
     whatItMeans: "Ce înseamnă",
     youllNeed: "Ai nevoie de:",
@@ -593,8 +581,6 @@ export const TEXT = {
     windows: "Windows",
     macos: "macOS",
     linux: "Linux",
-    haveQuestion: "Ai o întrebare?",
-    somethingElse: "Altceva",
     techDetails: "Detalii tehnice pentru persoana de IT",
     evidence: "Ce a văzut scanarea",
     noPort: "tot dispozitivul",
@@ -738,7 +724,3 @@ export const PROBLEM_TITLES = {
     SSH_OPEN: "Conectarea securizată la distanță (SSH) este pornită",
   },
 };
-
-// Problems that usually need an admin password, an update or some digging:
-// the Fix step marks them "You may want help". Everything else is a switch in an app or a settings page.
-export const NEEDS_HELP = new Set(["DB_EXPOSED", "OUTDATED_SERVICE", "SMB_EXPOSED", "HTTP_ADMIN_CLEARTEXT", "UNKNOWN_DEVICE"]);

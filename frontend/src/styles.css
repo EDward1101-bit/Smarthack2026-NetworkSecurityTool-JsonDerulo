@@ -10,10 +10,6 @@
   html {
     font-size: 100%;
   }
-  /* "A+" button: everything (text, spacing, icons in rem) grows together. */
-  html.text-big {
-    font-size: 112.5%;
-  }
   body {
     @apply bg-white font-sans text-black antialiased;
   }

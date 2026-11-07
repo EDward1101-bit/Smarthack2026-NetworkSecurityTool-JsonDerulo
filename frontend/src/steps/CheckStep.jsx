@@ -3,7 +3,7 @@
 // with the same rows as findings.csv and scores.csv (FR-15 in the UI).
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, CircleCheck, CircleX, DoorOpen, FileUp, FlaskConical, ListChecks, Lock, MonitorSmartphone, Radar,
+  ArrowDown, ArrowRight, CircleCheck, CircleX, DoorOpen, FileUp, FlaskConical, ListChecks, Lock, MonitorSmartphone, Radar,
   Router, Upload, Wifi, WifiOff,
 } from "lucide-react";
 import { analyseExample, analyseFiles, getExamples } from "../api.js";
@@ -13,13 +13,29 @@ import ScanPanel from "../components/ScanPanel.jsx";
 import { Callout, Disclosure, SectionTitle, Spinner } from "../ui.jsx";
 
 export default function CheckStep() {
-  const { t, lang, history } = useApp();
+  const { t, lang, history, scan, goStep, goToSection, showDevice } = useApp();
 
+  // Each card leads to the part of the page that answers it. Before any check,
+  // they lead down to where a check starts.
+  const doorsDevice = scan && (scan.devices.find((d) => d.open_ports && d.open_ports.length) || scan.devices[0]);
   const looks = [
-    [MonitorSmartphone, t.lookConnectedTitle, t.lookConnectedText],
-    [DoorOpen, t.lookDoorsTitle, t.lookDoorsText],
-    [ListChecks, t.lookFixTitle, t.lookFixText],
+    {
+      Icon: MonitorSmartphone, title: t.lookConnectedTitle, text: t.lookConnectedText, where: t.linkResults,
+      go: () => goToSection("results", "devices-title"),
+    },
+    {
+      Icon: DoorOpen, title: t.lookDoorsTitle, text: t.lookDoorsText, where: t.linkResults,
+      go: () => (doorsDevice ? showDevice(doorsDevice.ip) : goToSection("results", "devices-title")),
+    },
+    { Icon: ListChecks, title: t.lookFixTitle, text: t.lookFixText, where: t.linkFix, go: () => goStep("fix") },
   ];
+
+  function startBelow() {
+    const start = document.getElementById("start-check");
+    if (start) {
+      start.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 
   // The most recent check saved on this computer, if any.
   const last = history && history.scans.length
@@ -28,26 +44,42 @@ export default function CheckStep() {
 
   return (
     <>
-      <h1 className="text-balance text-3xl font-bold md:text-5xl">{t.checkTitle}</h1>
-      <p className="mt-3 max-w-2xl text-pretty text-xl">{t.checkIntro}</p>
+      <h1 className="text-balance text-center text-3xl font-bold md:text-5xl">{t.checkTitle}</h1>
+      <p className="mx-auto mt-3 max-w-2xl text-pretty text-center text-xl">{t.checkIntro}</p>
 
-      <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-        {looks.map(([Icon, title, text]) => (
-          <li key={title} className="card p-4">
-            <span className="icon-tile">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <p className="mt-3 font-bold leading-tight">{title}</p>
-            <p className="mt-1 text-base">{text}</p>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+        {looks.map(({ Icon, title, text, where, go }) => (
+          <li key={title}>
+            <button
+              type="button"
+              onClick={scan ? go : startBelow}
+              className="card group flex h-full w-full flex-col items-center p-5 text-center transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard active:translate-x-0 active:translate-y-0 active:shadow-none"
+            >
+              <span className="icon-tile">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="mt-3 block text-lg font-bold leading-tight">{title}</span>
+              <span className="mt-1 block flex-1 text-base">{text}</span>
+              <span className="mt-3 flex items-center gap-1 text-base font-bold underline decoration-2 underline-offset-4">
+                {scan ? where : t.linkStartFirst}
+                {scan ? (
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                ) : (
+                  <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+                )}
+              </span>
+            </button>
           </li>
         ))}
       </ul>
 
       {last && (
-        <p className="mt-4 text-base text-zinc-700">{t.lastCheck(formatDateTime(last.imported_at, lang), last.score)}</p>
+        <p className="mt-5 text-center text-base text-zinc-700">
+          {t.lastCheck(formatDateTime(last.imported_at, lang), last.score)}
+        </p>
       )}
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+      <div id="start-check" className="mt-10 grid scroll-mt-28 items-start gap-6 lg:grid-cols-2">
         <LiveScanCard />
         <FilesCard />
       </div>
@@ -275,7 +307,7 @@ function CheckedFiles() {
 
   return (
     <section className="mt-10" aria-labelledby="checked-title">
-      <SectionTitle className="text-2xl" note={t.resultsIntro}>
+      <SectionTitle className="text-center text-2xl" note={t.resultsIntro}>
         <span id="checked-title">{t.resultsTitle}</span>
       </SectionTitle>
 
@@ -337,7 +369,7 @@ function CheckedFiles() {
         </Callout>
       )}
 
-      <Disclosure className="mt-4" summary={t.showRows}>
+      <Disclosure className="mt-4" summaryClassName="justify-center" summary={t.showRows}>
         <div className="card mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left font-mono text-base">
             <thead className="border-b-[3px] border-black bg-zinc-100">

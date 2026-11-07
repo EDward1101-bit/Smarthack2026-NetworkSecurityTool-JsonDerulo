@@ -22,7 +22,6 @@ const NEEDS_SCAN = ["results", "fix"];
 
 export default function App() {
   const [lang, setLang] = useState(() => (loadStored("language", "en") === "ro" ? "ro" : "en"));
-  const [bigText, setBigText] = useState(() => loadStored("bigText", "0") === "1");
   const [step, setStep] = useState("check");
   const [results, setResults] = useState([]); // every file checked so far (uploads, examples, live scans)
   const [currentFile, setCurrentFile] = useState(null); // the one shown on Results / Fix / Progress
@@ -39,6 +38,7 @@ export default function App() {
   const [assistantInfo, setAssistantInfo] = useState(null); // { ai_available, presets }
   const [conversation, setConversation] = useState([]);
   const [asking, setAsking] = useState(false);
+  const [fixFirstShown] = useState(() => new Set()); // scans whose "Fix this first" already popped up
   const scanJob = useScanJob();
 
   const t = TEXT[lang];
@@ -70,11 +70,6 @@ export default function App() {
     document.documentElement.lang = lang;
     saveStored("language", lang);
   }, [lang]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("text-big", bigText);
-    saveStored("bigText", bigText ? "1" : "0");
-  }, [bigText]);
 
   useEffect(() => {
     saveStored("fixProgress", JSON.stringify(fixProgress));
@@ -147,6 +142,24 @@ export default function App() {
     setStep("fix");
   }
 
+  // Go to a step and scroll to one of its sections (used by the cards on the Check step).
+  function goToSection(toStep, elementId) {
+    if (NEEDS_SCAN.includes(toStep) && !scan) {
+      return;
+    }
+    setStep(toStep);
+    setTimeout(() => {
+      const element = document.getElementById(elementId);
+      if (element) {
+        // Stop just under the bars that stay at the top of the screen.
+        const nav = document.querySelector("nav[aria-label]");
+        const covered = nav ? nav.getBoundingClientRect().bottom : 0;
+        const top = element.getBoundingClientRect().top + window.scrollY - covered - 16;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    }, 80);
+  }
+
   function showDevice(ip) {
     setOpenDevice(ip);
     setStep("results");
@@ -215,7 +228,7 @@ export default function App() {
   const app = {
     t, lang, scan, ordered, results, explanations, network, localIp, history, historyError, refreshHistory,
     scanJob, step, goStep, addResults, showFile, openFix, fixIndex, setFixIndex, progress, setStatus, toggleTick,
-    plannedScore, openDevice, setOpenDevice, showDevice, ask, asking, conversation, assistantInfo,
+    plannedScore, openDevice, setOpenDevice, showDevice, goToSection, ask, asking, conversation, assistantInfo, fixFirstShown,
     openAsk: () => setAskOpen(true), openScan, openPrivacy: () => setPrivacyOpen(true),
   };
 
@@ -231,7 +244,7 @@ export default function App() {
       <div className="flex min-h-screen flex-col bg-white text-lg">
         {/* Phones: only the step tabs stay on screen. Bigger screens: the top bar stays too. */}
         <div className="contents md:sticky md:top-0 md:z-30 md:block">
-          <Header lang={lang} setLang={setLang} bigText={bigText} setBigText={setBigText} />
+          <Header lang={lang} setLang={setLang} />
           <StepNav />
         </div>
 

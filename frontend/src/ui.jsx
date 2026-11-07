@@ -79,7 +79,7 @@ export function Disclosure({ summary, children, className = "", summaryClassName
 // ---------- modal window or side drawer, on the browser's own <dialog> ----------
 // The browser keeps keyboard focus inside and closes it with Esc. A click on the dark
 // background closes it too.
-export function Dialog({ open, onClose, labelledBy, variant = "modal", children }) {
+export function Dialog({ open, onClose, labelledBy, variant = "modal", wide = false, children }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export function Dialog({ open, onClose, labelledBy, variant = "modal", children 
   const look =
     variant === "drawer"
       ? "m-0 ml-auto h-full max-h-none w-full max-w-md border-0 border-l-[3px] border-black bg-white open:animate-drawer-in"
-      : "w-[calc(100%-2rem)] max-w-lg rounded-3xl border-[3px] border-black bg-white shadow-hard-lg open:animate-pop-in";
+      : `w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-lg"} rounded-3xl border-[3px] border-black bg-white shadow-hard-lg open:animate-pop-in`;
 
   return (
     <dialog ref={ref} className={look} aria-labelledby={labelledBy} onClose={onClose} onClick={onClick}>

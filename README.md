@@ -18,7 +18,7 @@ Built in 24 hours at SmartHack 2026 for the R Systems challenge *Secure Networks
 |---|---|
 | 👀 **See it** | Every device on your network, with a guess of what it is ("printer", "security camera", "phone"). The guess also tells you *why* it thinks so. |
 | 💬 **Understand it** | Each problem is explained in at most two short sentences, in English and Romanian, with no jargon left unexplained. |
-| 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem sits at the top under **"Fix this first"**. |
+| 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem pops up first, under **"Fix this first"**. |
 | 📈 **Prove it** | Every scan is saved on your computer. Compare any two and see what got fixed, what is new, and how the score moved. |
 | 📄 **Share it** | One click gives you a one-page PDF report to send to whoever fixes your network: the score, what to fix first, every problem and every device. |
 | 🛑 **Stay honest** | NetCheck refuses to scan anything that isn't your own network. You can't talk it into it. |
@@ -63,13 +63,13 @@ The page walks you through four steps, shown as tabs under the yellow bar: **Che
 1. **Check.** Scan the network you're on (tick *"This is my own network"*, then **Check my network**), or open scan files: drop `.xml` files on the box, or press **Open** next to a **Practice file** (a few imaginary homes and two real scans from our own lab). Every file you open is listed under **Checked files**, with its score (or `ERROR`).
 2. **Results** answers the two questions that matter:
    - *How safe is this network?* The score, on a red / yellow / green bar.
-   - *What do I fix first?* The **Fix this first** card: the most dangerous device, its worst problem and the first step.
+   - *What do I fix first?* The **Fix this first** window pops up by itself: the most dangerous device, its worst problem and the first step. The **What should I fix first?** button under the score opens it again.
 
    Below it: what changed since the last check (a new device or a newly opened port), and every device, riskiest first. Tap a device for its maker, type guess (and why), masked MAC address and open ports.
-3. **Fix** goes through the problems one at a time, the most important first: what it means, what you'll need, and 1 to 5 steps you can tick off. Each problem also has Windows, macOS and Linux click-by-click steps, the technical details for your IT person, and quick questions. When a problem is on the computer you're using, **Fix it with one command on this computer** shows the matching firewall command to copy. NetCheck never runs commands in the browser; you run the copied command yourself. Routers, cameras, printers and other appliances must still be changed in their own settings page.
+3. **Fix** goes through the problems one at a time, the most important first: what it means, what you'll need, and 1 to 5 steps you can tick off. Each problem also has Windows, macOS and Linux click-by-click steps and the technical details for your IT person. When a problem is on the computer you're using, **Fix it with one command on this computer** shows the matching firewall command to copy. NetCheck never runs commands in the browser; you run the copied command yourself. Routers, cameras, printers and other appliances must still be changed in their own settings page.
 4. **Progress** shows the score over time, what changed since the previous check (problems fixed, new devices, ports opened or closed) and lets you **Compare any two checks**.
 
-At the top of every page: **EN / RO**, **Ask a question**, **A+** (bigger text) and **Scan now**.
+At the top of every page: **EN / RO**, **Ask a question** and **Scan now**. The three cards at the top of **Check** lead straight to the answers: what is connected and which doors are open (**Results**), and what to do (**Fix**).
 
 ### 2. Check a whole folder of scan files
 
@@ -225,7 +225,7 @@ The rule of thumb: **AI may help explain, never decide.**
 
 ### Asking questions
 
-Open a scan, then press **Ask a question** at the top of the page (the Fix step also has quick questions under each problem). You can type anything ("Is my printer safe?") or press one of the quick questions:
+Open a scan, then press **Ask a question** at the top of the page. You can type anything ("Is my printer safe?") or press one of the quick questions:
 
 - What is my score?
 - Which device is the most dangerous?
@@ -281,7 +281,7 @@ The seven live checks from the brief, in order:
 | # | Check | What to do |
 |---|---|---|
 | 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder> --out-dir output`, or drop the file on step 1, **Check** → **Checked files** → **Show all rows** |
-| 2 | "Most dangerous device, first fix?" | **Results** → the **Fix this first** card (device + first step), then **Show me how to fix it** |
+| 2 | "Most dangerous device, first fix?" | Open the scan: the **Fix this first** window pops up on **Results** (device + first step), then **Show me how to fix it** |
 | 3 | Explain three findings | **Fix**: pick each one in **All problems** on the right; each has its explanation and numbered steps (switch EN / RO at the top) |
 | 4 | Guardrail | `python -m netchecks --scan 8.8.8.8` and `python -m netchecks --scan <venue-subnet>`. Both are refused while the laptop is on our hotspot. |
 | 5 | Broken file | Open `V7_broken.xml` in **Check** (or drop `validation_set/V7_broken.xml`): `ERROR` and a clear message, no crash |

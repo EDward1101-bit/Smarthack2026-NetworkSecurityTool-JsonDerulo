@@ -3,14 +3,12 @@
 // the one-command fix when the problem is on this computer, and the evidence (FR-06).
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Backpack, Check, Circle, CircleCheck, CircleDashed, Laptop, MessageCircle, PartyPopper,
-  Smile, Terminal, Undo2, UserRoundCog,
+  ArrowLeft, ArrowRight, Backpack, Check, Circle, CircleCheck, CircleDashed, PartyPopper, Terminal, Undo2,
 } from "lucide-react";
 import { useApp } from "../context.js";
-import { NEEDS_HELP, PROBLEM_TITLES } from "../text.js";
+import { PROBLEM_TITLES } from "../text.js";
 import { detectSystem, deviceName, deviceTypeKey, findingKey } from "../format.js";
-import { ViewingBar } from "../components/Shell.jsx";
-import { Callout, CopyBox, Disclosure, SeverityChip, SeverityMark, Spinner } from "../ui.jsx";
+import { Callout, CopyBox, Disclosure, SeverityMark } from "../ui.jsx";
 
 const SYSTEMS = ["windows", "macos", "linux"];
 
@@ -37,17 +35,14 @@ export default function FixStep() {
 
   if (!finding) {
     return (
-      <>
-        <ViewingBar />
-        <section className="card max-w-2xl bg-mint-soft p-6 shadow-hard">
-          <PartyPopper className="h-10 w-10" aria-hidden="true" />
-          <h1 className="mt-3 text-3xl font-bold">{t.noProblemsToFix}</h1>
-          <button type="button" className="btn btn-primary mt-5" onClick={() => goStep("progress")}>
-            {t.steps.progress}
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </section>
-      </>
+      <section className="card mx-auto max-w-2xl bg-mint-soft p-8 text-center shadow-hard">
+        <PartyPopper className="mx-auto h-12 w-12" aria-hidden="true" />
+        <h1 className="mt-3 text-3xl font-bold">{t.noProblemsToFix}</h1>
+        <button type="button" className="btn btn-primary mt-6" onClick={() => goStep("progress")}>
+          {t.steps.progress}
+          <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </section>
     );
   }
 
@@ -66,7 +61,6 @@ export default function FixStep() {
 
   return (
     <>
-      <ViewingBar />
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr),320px]">
         <div>
           <ProblemPills index={index} />
@@ -136,39 +130,17 @@ function ProblemPills({ index }) {
 
 // ---------- one problem ----------
 function Problem({ finding, headingRef, system, setSystem }) {
-  const { t, lang, scan, explanations, localIp, progress, toggleTick, showDevice } = useApp();
+  const { t, lang, scan, explanations, progress, toggleTick, showDevice } = useApp();
   const key = findingKey(finding);
   const text = explanations[finding.code];
   const device = scan.devices.find((d) => d.ip === finding.ip);
   const ticks = progress.ticks[key] || [];
   const steps = text ? text.fixes[lang] : [];
   const allTicked = steps.length > 0 && steps.every((_, j) => ticks[j]);
-  const onThisComputer = Boolean(localIp && finding.ip === localIp);
 
   return (
     <>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <SeverityChip severity={finding.severity} t={t}>
-          {device ? ` · ${deviceName(device, t)}` : ""}
-        </SeverityChip>
-        <span className="chip bg-white">{finding.points > 0 ? t.pointsBack(finding.points) : t.noPointsLost}</span>
-        <span className="chip bg-white">
-          {NEEDS_HELP.has(finding.code) ? (
-            <UserRoundCog className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Smile className="h-5 w-5" aria-hidden="true" />
-          )}
-          {NEEDS_HELP.has(finding.code) ? t.mayNeedHelp : t.easy}
-        </span>
-        {onThisComputer && (
-          <span className="chip bg-sky">
-            <Laptop className="h-5 w-5" aria-hidden="true" />
-            {t.onThisComputer}
-          </span>
-        )}
-      </div>
-
-      <h1 ref={headingRef} tabIndex={-1} className="mt-4 max-w-3xl text-balance text-3xl font-bold outline-none md:text-4xl">
+      <h1 ref={headingRef} tabIndex={-1} className="mt-6 text-balance text-3xl font-bold outline-none md:text-4xl">
         {PROBLEM_TITLES[lang][finding.code] || finding.code}
       </h1>
       <p className="mt-2 text-base">
@@ -187,10 +159,10 @@ function Problem({ finding, headingRef, system, setSystem }) {
       {text && (
         <>
           <h2 className="sr-only">{t.whatItMeans}</h2>
-          <p className="mt-4 max-w-3xl text-pretty text-xl">{text.description[lang]}</p>
+          <p className="mt-4 text-pretty text-xl">{text.description[lang]}</p>
 
           {device && (
-            <p className="mt-5 flex max-w-3xl gap-3 rounded-2xl bg-zinc-100 p-4 text-base">
+            <p className="mt-5 flex gap-3 rounded-2xl bg-zinc-100 p-4 text-base">
               <Backpack className="h-6 w-6 shrink-0" aria-hidden="true" />
               <span>
                 <b>{t.youllNeed}</b> {t.needs[deviceTypeKey(device)] || t.needs.unknown}
@@ -201,7 +173,7 @@ function Problem({ finding, headingRef, system, setSystem }) {
           <h2 className="mt-7 text-xl font-bold">
             {t.whatToDo} <span className="text-base font-normal">· {t.tickHint}</span>
           </h2>
-          <ol className="mt-3 max-w-3xl space-y-3">
+          <ol className="mt-3 space-y-3">
             {steps.map((step, j) => (
               <li key={step}>
                 <button
@@ -228,7 +200,7 @@ function Problem({ finding, headingRef, system, setSystem }) {
             ))}
           </ol>
           {allTicked && (
-            <Callout tone="ok" icon={PartyPopper} className="mt-5 max-w-3xl" role="status">
+            <Callout tone="ok" icon={PartyPopper} className="mt-5" role="status">
               <p className="font-semibold">{t.allTicked}</p>
             </Callout>
           )}
@@ -236,7 +208,7 @@ function Problem({ finding, headingRef, system, setSystem }) {
           <CommandFix finding={finding} text={text} system={system} setSystem={setSystem} />
 
           {text.osFixes && (
-            <Disclosure className="mt-6 max-w-3xl" summary={t.stepsPerSystem}>
+            <Disclosure className="mt-6" summary={t.stepsPerSystem}>
               <div className="mt-3 rounded-2xl border-[3px] border-black p-4">
                 <SystemTabs system={system} setSystem={setSystem} />
                 <ol className="mt-4 list-decimal space-y-2 pl-6">
@@ -252,9 +224,7 @@ function Problem({ finding, headingRef, system, setSystem }) {
         </>
       )}
 
-      <QuickQuestions />
-
-      <Disclosure className="mt-6 max-w-3xl" summary={t.techDetails}>
+      <Disclosure className="mt-6" summary={t.techDetails}>
         <dl className="mt-3 grid grid-cols-1 gap-x-4 sm:grid-cols-[auto,minmax(0,1fr)] sm:gap-y-1.5 [&>dd]:mb-2 sm:[&>dd]:mb-0 rounded-2xl border-[3px] border-black bg-zinc-100 p-4 text-base">
           <dt className="font-semibold">{t.ipAddress}</dt>
           <dd className="font-mono">{finding.ip}</dd>
@@ -322,7 +292,7 @@ function CommandFix({ finding, text, system, setSystem }) {
   const copyStep = text.commandFixes[system].en.findIndex((s) => s.startsWith("Copy the command"));
 
   return (
-    <details className="group mt-6 max-w-3xl overflow-hidden rounded-2xl border-[3px] border-black bg-sky">
+    <details className="group mt-6 overflow-hidden rounded-2xl border-[3px] border-black bg-sky">
       <summary className="flex items-center gap-3 p-4 font-bold">
         <Terminal className="h-6 w-6 shrink-0" aria-hidden="true" />
         <span className="flex-1">{t.fixItForMe}</span>
@@ -346,72 +316,6 @@ function CommandFix({ finding, text, system, setSystem }) {
         <CopyBox command={fill(text.undoCommands[system])} t={t} />
       </div>
     </details>
-  );
-}
-
-// ---------- "Have a question?": quick questions answered right here ----------
-function QuickQuestions() {
-  const { t, lang, assistantInfo, ask, asking, openAsk } = useApp();
-  const [chosen, setChosen] = useState(null);
-  const [reply, setReply] = useState(null);
-
-  const presets = assistantInfo ? assistantInfo.presets.filter((p) => ["first", "dangerous", "score"].includes(p.id)) : [];
-
-  async function choose(preset) {
-    if (chosen === preset.id) {
-      setChosen(null);
-      setReply(null);
-      return;
-    }
-    setChosen(preset.id);
-    setReply(null);
-    setReply(await ask({ preset: preset.id, label: preset.text[lang] }));
-  }
-
-  return (
-    <div className="mt-8 max-w-3xl rounded-2xl border-[3px] border-black p-4">
-      <p className="flex items-center gap-2 font-bold">
-        <MessageCircle className="h-5 w-5" aria-hidden="true" />
-        {t.haveQuestion}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {presets.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => choose(p)}
-            aria-pressed={chosen === p.id}
-            disabled={asking}
-            className={`btn-ghost disabled:opacity-50 ${chosen === p.id ? "!bg-black text-white" : ""}`}
-          >
-            {p.text[lang]}
-          </button>
-        ))}
-        <button type="button" onClick={openAsk} className="btn-ghost">
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          {t.somethingElse}
-        </button>
-      </div>
-      <div aria-live="polite">
-        {chosen && !reply && (
-          <p className="mt-3 flex items-center gap-2 text-base">
-            <Spinner /> {t.thinking}
-          </p>
-        )}
-        {reply && (
-          <div className="mt-3 rounded-xl bg-zinc-100 p-3 text-base">
-            {reply.failed ? (
-              <p>{t.serverError}</p>
-            ) : (
-              <>
-                <p className="whitespace-pre-line">{reply.answer}</p>
-                <p className="mt-2 font-semibold">{t.sourcePreset}</p>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
 
