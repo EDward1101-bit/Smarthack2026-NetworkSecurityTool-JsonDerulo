@@ -25,20 +25,25 @@ Without `LAB_IP`, ports bind to 127.0.0.1 only (safe default, but not visible on
 
 Expected score for this host: 100 - (20 + 10 + 10 + 20 + 10 + 20) = 10.
 
-## Scan (from another laptop on the hotspot, as admin)
+## Scan (from another laptop on the hotspot, as admin, from the repo root)
+
+The tool's guardrail checks the target, runs nmap, saves the XML and adds the scan
+to the local history automatically:
 
 ```
-nmap -sT -sU -sV --script http-title -p T:21,1883,2323,6379,8080,U:53,123,161,1900,5353 --max-rate 100 -oX tests/fixtures/lab/lab_before.xml <LAB_IP>
+python -m netchecks --scan <LAB_IP> --confirm --scan-out tests/fixtures/lab/lab_before.xml --network lab
 ```
 
 ## Before/after
 
 ```
 docker compose stop telnet ftp
-nmap ... -oX tests/fixtures/lab/lab_after.xml <LAB_IP>
+python -m netchecks --scan <LAB_IP> --confirm --scan-out tests/fixtures/lab/lab_after.xml --network lab
 ```
 
-Resolves TELNET_OPEN, FTP_CLEARTEXT and OUTDATED_SERVICE; score goes 10 -> 60.
+The second scan prints the diff against the first one. Resolves TELNET_OPEN,
+FTP_CLEARTEXT and OUTDATED_SERVICE; score goes 10 -> 60. Show it again any time with
+`python -m netchecks --history diff --network lab`.
 
 ## Stop
 

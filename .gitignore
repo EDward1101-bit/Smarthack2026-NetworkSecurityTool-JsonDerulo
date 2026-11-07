@@ -11,11 +11,31 @@ venv/
 
 # local data (history DB, generated results)
 *.db
+*.db-journal
+*.salt
 *.sqlite
+data/
 output/
+
+# generated results and raw scans: never commit them. Raw nmap XML holds full
+# MAC addresses (personal data, NFR-02). Our lab scans live only in tests/fixtures/lab/.
+/findings.csv
+/scores.csv
+/scan.xml
+/scan_*.xml
+/lab_before.xml
+/lab_after.xml
+netchecks/*.csv
+netchecks/*.xml
+xml_test/
 
 # editor / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# frontend (React)
+node_modules/
+frontend/dist/
+

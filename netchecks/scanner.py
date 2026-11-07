@@ -1,11 +1,8 @@
-"""Live nmap scan.
+"""Live nmap scan (library only; the single entry point is the CLI):
 
-    python -m netchecks.scanner before --target 172.20.10.3 --confirm
-        -> tests/fixtures/lab/lab_before.xml
-    python -m netchecks.scanner after  --target 172.20.10.3 --confirm
-        -> tests/fixtures/lab/lab_after.xml
+    python -m netchecks --scan [TARGET] --confirm [--scan-out FILE] [--network LABEL]
 
-Without --target, the whole connected subnet is scanned (max /24).
+Without TARGET, the whole connected subnet is scanned (max /24).
 Without --confirm, it only shows what it would scan and exits.
 The target always goes through guardrail.check_target (connected subnet, private,
 optional NETCHECK_ALLOWLIST).
@@ -13,7 +10,6 @@ optional NETCHECK_ALLOWLIST).
 Windows: terminal opened as Administrator, nmap installed (with Npcap).
 Linux/macOS: asks for sudo for nmap only; the XML file is written by the current user.
 """
-import argparse
 import ipaddress
 import os
 import platform
@@ -21,19 +17,14 @@ import re
 import shutil
 import socket
 import subprocess
-import sys
 from typing import NamedTuple
 
-if __package__ in (None, ""):
-    # Run as a script (python netchecks/scanner.py): make the repo root importable.
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from netchecks.guardrail import GuardrailError, check_target
+from netchecks.ports import nmap_port_spec
 
-PORTS = "T:21,1883,2323,6379,8080,U:53,123,161,1900,5353"
+# FR-04: nmap's top 1000 TCP ports (+ catalog ports outside them) and UDP 53,123,161,1900,5353.
+PORTS = nmap_port_spec()
 IS_WINDOWS = platform.system() == "Windows"
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LAB_FIXTURES = os.path.join(REPO_ROOT, "tests", "fixtures", "lab")
 
 
 class ScanError(Exception):
@@ -223,22 +214,3 @@ def run_scan(target, out_path, confirm, ports=PORTS):
         f.write(proc.stdout)
     print(f"Saved: {out_path}")
     return out_path
-
-
-def main():
-    ap = argparse.ArgumentParser(description="Scan for the hotspot lab.")
-    ap.add_argument("phase", choices=["before", "after"])
-    ap.add_argument("--target", help="IP or subnet (default: the whole connected subnet, max /24)")
-    ap.add_argument("--out", help="XML file (default: tests/fixtures/lab/lab_<phase>.xml)")
-    ap.add_argument("--confirm", action="store_true", help="required to start nmap")
-    args = ap.parse_args()
-
-    out = args.out or os.path.join(LAB_FIXTURES, f"lab_{args.phase}.xml")
-    try:
-        run_scan(args.target, out, args.confirm)
-    except ScanError as e:
-        sys.exit(f"Error: {e}")
-
-
-if __name__ == "__main__":
-    main()
