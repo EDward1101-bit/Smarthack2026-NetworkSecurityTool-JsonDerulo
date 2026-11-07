@@ -1,0 +1,2 @@
+file,ip,port,finding_code,severity
+lab_before.xml,10.194.74.251,,UNKNOWN_DEVICE,low

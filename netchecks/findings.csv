@@ -1,0 +1,9 @@
+file,ip,port,finding_code,severity
+lab_before.xml,10.194.74.31,6379,DB_EXPOSED,high
+lab_before.xml,10.194.74.73,,UNKNOWN_DEVICE,low
+lab_before.xml,10.194.74.251,21,FTP_CLEARTEXT,medium
+lab_before.xml,10.194.74.251,21,OUTDATED_SERVICE,high
+lab_before.xml,10.194.74.251,2323,TELNET_OPEN,high
+lab_before.xml,10.194.74.251,6379,DB_EXPOSED,high
+lab_before.xml,10.194.74.251,8080,HTTP_ADMIN_CLEARTEXT,medium
+lab_before.xml,10.194.74.251,,UNKNOWN_DEVICE,low
