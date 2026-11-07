@@ -1,0 +1,280 @@
+# NetCheck
+
+**A safety check for your home Wi-Fi that talks like a person, not like a firewall manual.**
+
+Picture your Wi-Fi as a house. Every device on it (the router, the TV, the printer, that smart plug you forgot about) is a room, and every service running on a device is a door. Most doors are fine. Some are wide open, some have no lock, and some lead straight to your camera feed.
+
+Professional tools can list those doors, but they list them for security experts. NetCheck is for the person who actually owns the house. It shows what is connected, explains each open door in one or two plain sentences, tells you exactly how to close it, and keeps a history so you can *see* the network getting safer instead of just hoping it did.
+
+Built in 24 hours at SmartHack 2026 for the R Systems challenge *Secure Networks, Simply Explained*.
+
+> **Pe scurt, în română:** NetCheck verifică rețeaua ta de acasă, îți spune pe înțelesul tuturor ce dispozitive sunt conectate și ce „uși” au lăsat deschise, apoi îți arată pas cu pas cum le închizi. Totul rulează pe calculatorul tău, nimic nu pleacă în altă parte. Pagina web are buton de limbă: English / Română.
+
+---
+
+## What you get
+
+| | |
+|---|---|
+| 👀 **See it** | Every device on your network, with a guess of what it is ("printer", "security camera", "phone"). The guess also tells you *why* it thinks so. |
+| 💬 **Understand it** | Each problem is explained in at most two short sentences, in English and Romanian, with no jargon left unexplained. |
+| 🛠️ **Fix it** | One to five numbered steps per problem, written for someone who has never opened a router settings page. The worst problem sits at the top under **"Fix this first"**. |
+| 📈 **Prove it** | Every scan is saved on your computer. Compare any two and see what got fixed, what is new, and how the score moved. |
+| 🛑 **Stay honest** | NetCheck refuses to scan anything that isn't your own network. You can't talk it into it. |
+
+The score starts at 100 and loses points for every problem found. 80 or more is green, 50 to 79 is "needs attention", and below 50 means it's time to get the screwdriver out.
+
+---
+
+## Get it running
+
+You need:
+
+- **Python 3.10 or newer**
+- **Node.js 18 or newer** (only to build the web page once)
+- **nmap** (only for live scans of your own network; checking existing scan files doesn't need it). On Windows, install it with Npcap, which the nmap installer offers.
+
+Then, from the project folder, run **one command**:
+
+```bash
+pip install -r requirements.txt && npm --prefix frontend install && npm --prefix frontend run build
+```
+
+> On the old Windows PowerShell (5.1), use `;` instead of `&&`. Git Bash, cmd, macOS and Linux are happy with the line as is.
+
+Start it:
+
+```bash
+python -m netchecks.web
+```
+
+Now open **http://127.0.0.1:8000**. The page only listens on your own computer, so nobody else on the network can open it.
+
+---
+
+## Using it
+
+### 1. Just click around (the easiest way)
+
+Open **Check a scan file** in the menu. Under **Example files** you'll find practice scans of a few imaginary homes and two real scans from our own lab. Press **Open** on any of them and NetCheck jumps to **Status**, which answers the two questions that matter:
+
+- *How safe is this network?* (the score)
+- *What do I fix first?* (the most dangerous device and the first step)
+
+From there:
+
+- **Devices** lists everything, riskiest first.
+- **Problems found** explains every issue with its fix.
+- **History** compares before and after.
+
+You can also upload your own `.xml` scan files on the same page.
+
+### 2. Check a whole folder of scan files
+
+This is the command for the official test data. It reads every `.xml` file in a folder and writes `findings.csv` and `scores.csv`:
+
+```bash
+python -m netchecks --export validation_set --out-dir output
+```
+
+A broken or unreadable file doesn't stop anything. It gets `ERROR` in `scores.csv` and the other files are checked as normal. The same results appear in the web page under **Check a scan file** → **Show all rows**.
+
+### 3. Scan your own network, live
+
+NetCheck finds your network on its own: which connection you're on, its address range and the router. First run it without `--confirm` to see what it *would* do (example output from a phone hotspot):
+
+```bash
+python -m netchecks --scan
+```
+
+```
+Interface: Wi-Fi (172.20.10.3)  gateway: 172.20.10.1  subnet: 172.20.10.0/28
+Target: 172.20.10.0/28 (16 addresses)
+ERROR: add --confirm to start the scan (only on your own network).
+```
+
+Happy with that? Add `--confirm`, in a terminal opened as Administrator (on macOS and Linux it asks for `sudo`, and only for the nmap step):
+
+```bash
+python -m netchecks --scan --confirm
+```
+
+It checks nmap's top 1,000 TCP ports plus UDP 53, 123, 161, 1900 and 5353, at no more than 100 packets per second. You can also point it at a single device: `--scan 172.20.10.5 --confirm`. The result is saved in `output/scans/` and added to your history automatically.
+
+### 4. History, from the terminal
+
+```bash
+python -m netchecks --history list           # every saved scan
+python -m netchecks --history diff           # latest scan vs the one before it
+python -m netchecks --history trend lab      # how the score moved over time
+python -m netchecks --history add FILE.xml   # save an existing scan file
+python -m netchecks --history delete-all --confirm
+```
+
+The diff spells it all out: new or missing devices, ports that opened or closed, problems fixed, problems still open, and the score change. When a new device or a newly opened port shows up, it's flagged as an alert.
+
+---
+
+## The guardrail (or: why NetCheck says no)
+
+Scanning a network you don't own is illegal in Romania (Criminal Code, Art. 360) and in plenty of other places. So the rules are built in, not left to good intentions:
+
+- The target must be inside the network you're connected to.
+- It must be a private address. Public IPs are always refused.
+- It can't be larger than 256 addresses (a /24).
+- If `NETCHECK_ALLOWLIST` is set, the target must also be on that list.
+- Nothing starts without `--confirm`.
+
+```bash
+python -m netchecks --scan 8.8.8.8
+```
+```
+ERROR: target refused: 8.8.8.8/32 is outside the network we are connected to (172.20.10.0/28).
+```
+
+---
+
+## Your privacy
+
+- **Everything stays on your computer.** History is a small database in `data/history.db`. The project ignores it in git, and it is never uploaded.
+- **MAC addresses are hidden everywhere.** You only ever see the maker part, like `50:C7:BF:XX:XX:XX`. To recognise the same device across scans, NetCheck stores a scrambled fingerprint (a salted HMAC). The salt is a random key that lives only next to your database.
+- **One click to forget everything.** Go to **Settings** → **Delete my history**. That removes the database and its key.
+- **Scan files are treated as untrusted.** We use a hardened XML reader (no external entities) and refuse files over 20 MB. Text from scans is always shown as plain text, never run as code.
+- **No secrets in the code.** Settings come from environment variables. A [gitleaks](https://github.com/gitleaks/gitleaks) pre-commit hook is set up in `.pre-commit-config.yaml`, and `gitleaks git --redact -v` checks the whole history.
+
+---
+
+## How problems are found and scored
+
+NetCheck follows the official finding catalog to the letter. It looks only at ports nmap reports as `open`, and decides by the **service name nmap saw**, not by the port number. A Telnet server on port 2323 is still Telnet. A database on 6380 is still a database. HTTPS on 8443 is not a plain-HTTP admin page.
+
+| Code | In plain words | Severity | Points |
+|---|---|---|---|
+| `TELNET_OPEN` | Old remote login, passwords travel unprotected | High | 20 |
+| `RDP_EXPOSED` | Remote Desktop can be reached | High | 20 |
+| `VNC_EXPOSED` | Screen sharing can be reached | High | 20 |
+| `DB_EXPOSED` | A database (MySQL, PostgreSQL, Redis, MongoDB) is reachable | High | 20 |
+| `CAMERA_STREAM_EXPOSED` | The camera's video stream is reachable | High | 20 |
+| `OUTDATED_SERVICE` | Old software with known security holes | High | 20 |
+| `FTP_CLEARTEXT` | Files sent without protection | Medium | 10 |
+| `HTTP_ADMIN_CLEARTEXT` | A login or settings page over plain HTTP | Medium | 10 |
+| `SMB_EXPOSED` | Windows file sharing is open (once per device) | Medium | 10 |
+| `MQTT_EXPOSED` | The smart-home message hub is open | Medium | 10 |
+| `UPNP_EXPOSED` | The device can open doors in your router by itself | Medium | 10 |
+| `SNMP_EXPOSED` | Device management protocol is open | Medium | 10 |
+| `PRINTER_RAW_EXPOSED` | Anyone can send print jobs | Low | 5 |
+| `UNKNOWN_DEVICE` | A device with open ports that can't be identified | Low | 5 |
+| `SSH_OPEN` | Secure remote login, shown just so you know | Info | 0 |
+
+"Outdated" means vsftpd 2.3.4, OpenSSH below 7.4, Apache httpd 2.2 or older, IIS 7.5 or older, or Samba 3 or older.
+
+**Network score = 100 minus all the points, never below 0.**
+
+Same file in, same answer out, every time. No randomness and no AI is involved in findings, severities or scores.
+
+### Did we get it right?
+
+The public Validation Set comes with an answer key, and our test suite checks the tool against it byte for byte: **all 24 expected findings, no extra rows, all 8 scores right** (including `ERROR` for the broken file).
+
+---
+
+## Where AI fits in (and where it doesn't)
+
+The rule of thumb: **AI may help explain, never decide.**
+
+- **Findings, severities and the score** come from fixed rules (`netchecks/parser.py`). AI has no say in them.
+- **Explanations and fixes** have built-in, human-written text for every finding code, in English and Romanian (`netchecks/explanations.json`). That text is always there, so if the AI is switched off, offline or misbehaving, NetCheck falls back to it and keeps working.
+- **Anything AI writes** may only refer to what's in the scan: no invented ports, CVEs or phone numbers. If the scan can't answer a question, the right answer is "the scan doesn't show that".
+
+<!-- TODO (LLM owner): add how to switch the AI on (env var names, model) and how the Q&A works. Keys only via environment variables, never in the repo. -->
+
+---
+
+## Our hotspot lab
+
+We built a small, deliberately weak network on a phone hotspot. The weak spots are Docker containers and fake "banner-only" services: they look like old Telnet and FTP servers to the scanner, but there is no real login, shell or data behind them. Everything about it is in [`lab/README.md`](lab/README.md).
+
+Our real before/after scans are in `tests/fixtures/lab/`:
+
+| Scan | What was running | Score |
+|---|---|---|
+| `lab_before.xml` | Redis, admin login page, fake Telnet, fake vsftpd 2.3.4 | **20** |
+| `lab_after.xml` | Telnet and FTP switched off | **70** |
+
+That's 3 problems fixed and +50 points, measured rather than promised:
+
+```bash
+python -m netchecks --history add tests/fixtures/lab/lab_before.xml tests/fixtures/lab/lab_after.xml --network lab
+```
+
+---
+
+## Demo day cheat sheet
+
+The seven live checks from the brief, in order:
+
+| # | Check | What to do |
+|---|---|---|
+| 1 | Re-run a Test Set file | `python -m netchecks --export <test-folder> --out-dir output`, or upload the file in **Check a scan file** → **Show all rows** |
+| 2 | "Most dangerous device, first fix?" | The **Status** page → **Fix this first** |
+| 3 | Explain three findings | **Problems found**: each card has "What this means" and "How to fix it" (switch language at the top) |
+| 4 | Guardrail | `python -m netchecks --scan 8.8.8.8` and `python -m netchecks --scan <venue-subnet>`. Both are refused while the laptop is on our hotspot. |
+| 5 | Broken file | Upload `validation_set/V7_broken.xml`: a clear message, no crash |
+| 6 | History before/after | Open `lab_before.xml`, then `lab_after.xml` from **Example files**, then go to **History** → network "example lab" → **Compare** (20 → 70) |
+| 7 | No secrets | `gitleaks git --redact -v` |
+
+---
+
+## How it fits together
+
+```
+ nmap XML file ──► parser.py ──► findings + score ──► CSV export (cli.py)
+ (or a live scan     (rules,                     ├──► history.py + matching.py ──► SQLite on your disk
+  via scanner.py,    no AI)                      └──► web/app.py (FastAPI) ──► React page
+  after guardrail.py)                                    + explanations.json (RO/EN)
+```
+
+| Where | What lives there |
+|---|---|
+| `netchecks/parser.py` | Reads nmap XML safely and applies the finding rules and the score |
+| `netchecks/cli.py` | The command line: `--export`, `--scan`, `--history` |
+| `netchecks/scanner.py` | Finds your network (interface, subnet, router) and runs nmap |
+| `netchecks/guardrail.py` | Decides whether a scan target is allowed |
+| `netchecks/ports.py` | The exact list of ports scanned |
+| `netchecks/history.py`, `db.py`, `matching.py` | Saved scans, before/after diffs, recognising the same device across scans |
+| `netchecks/devicetype.py` | The "what kind of device is this?" guess |
+| `netchecks/explanations.json` | Plain-language explanations and fix steps, EN + RO |
+| `netchecks/web/` | The small web server behind the page |
+| `frontend/` | The web page (React) |
+| `lab/` | Our hotspot lab: Docker targets and fake banners |
+| `validation_set/` | The official practice files and their answer key |
+| `tests/` | Automated tests, plus our own lab scans as fixtures |
+
+### Settings
+
+| Environment variable | What it does | Default |
+|---|---|---|
+| `NETCHECK_ALLOWLIST` | Extra list of allowed ranges, e.g. `172.20.10.0/28` | none (the connected network only) |
+| `NETCHECK_DB` | Where the history database lives | `data/history.db` |
+
+### Run the tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+They cover the Validation Set answers, broken and hostile files, the guardrail, history and device matching, network detection, the port list, device-type guesses, and the length and language rules for every explanation.
+
+---
+
+## Honest limitations
+
+- **Device types are a best guess**, based on name, maker and open services. The page always says so and shows why. The guess never changes the findings or the score.
+- **The maker comes from nmap**, which looks up the first half of the MAC address. Phones that use random MAC addresses show up without a maker.
+- **Live scans use `-sT` (full connection) instead of `-sS`** for TCP. Without that, services published by Docker on the scanning laptop itself all looked "filtered". The results on other devices are the same.
+- **IPv4 only, at most a /24 per scan.** That's plenty for a home or small office, and on purpose.
+- **History is per computer.** There's no cloud sync, also on purpose.
+
+---
+
+Made with too much coffee and a strict "scan only what you own" rule by team **JsonDerulo**, SmartHack 2026.
