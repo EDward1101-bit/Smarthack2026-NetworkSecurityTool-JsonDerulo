@@ -198,9 +198,12 @@ Open a scan, then **Ask a question** in the menu. You can type anything ("Is my 
 The quick questions are answered by our own rules, so they always work, even with no internet. Typed questions go to Google Gemini, but only when you switch it on with an API key:
 
 ```bash
-export GEMINI_API_KEY=your-key-here        # PowerShell: $env:GEMINI_API_KEY="your-key-here"
-python -m netchecks.web
+cp .env.example .env        # then put your key after GEMINI_API_KEY= in .env
+python -m netchecks.web     # reads .env by itself
 ```
+
+`.env` is gitignored, so the key stays on your computer. Setting the variable in the shell
+(`export GEMINI_API_KEY=...`, PowerShell: `$env:GEMINI_API_KEY="..."`) also works and wins over `.env`.
 
 Without a key, a typed question gets the built-in answer, and the page says so plainly.
 
@@ -277,6 +280,9 @@ The seven live checks from the brief, in order:
 | `tests/` | Automated tests, plus our own lab scans as fixtures |
 
 ### Settings
+
+Put these in `.env` in the repo root (copy `.env.example`), or set them in the shell; the shell wins.
+Both `python -m netchecks` and `python -m netchecks.web` read `.env` when they start.
 
 | Environment variable | What it does | Default |
 |---|---|---|

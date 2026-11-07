@@ -12,6 +12,7 @@ if __package__ in (None, ""):
 
 from netchecks import history
 from netchecks.db import HistoryStore, default_path
+from netchecks.envfile import load_env_file
 from netchecks.parser import MAX_SCAN_BYTES, parse_scan_file
 from netchecks.scanner import ScanError, run_scan
 
@@ -220,6 +221,7 @@ def default_scan_out():
 
 
 def main():
+    load_env_file()  # settings from <repo>/.env; variables already set in the shell win
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
     parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
     parser.add_argument("--out-dir", default=".", help="Where to write findings.csv / scores.csv")
