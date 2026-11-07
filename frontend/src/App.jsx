@@ -8,6 +8,7 @@ import AskPage from "./pages/AskPage.jsx";
 import AnalysePage from "./pages/AnalysePage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
+import ScanDialog from "./components/ScanDialog.jsx";
 
 // The menu on the left. "key" is used for the page, "label" is a key in TEXT.
 const MENU = [
@@ -44,6 +45,7 @@ export default function App() {
   const [selectedDevice, setSelectedDevice] = useState(null); // IP shown in device details
   const [explanations, setExplanations] = useState({});
   const [network, setNetwork] = useState(null);
+  const [scanOpen, setScanOpen] = useState(false); // the "Scan now" window
 
   const t = TEXT[lang];
   const scan = results.find((r) => r.file === currentFile && r.ok) || null;
@@ -90,6 +92,16 @@ export default function App() {
     }
   }
 
+  // A finished live scan joins the checked files without switching what is shown.
+  function addScanResult(result) {
+    setResults((old) => [...old.filter((r) => r.file !== result.file), result]);
+  }
+
+  function showScanResult(fileName) {
+    setScanOpen(false);
+    showFile(fileName);
+  }
+
   function showFile(fileName) {
     setCurrentFile(fileName);
     setSelectedDevice(null);
@@ -121,6 +133,10 @@ export default function App() {
 
           <NetworkInfo t={t} network={network} />
 
+          <button type="button" className="button primary scan-button" onClick={() => setScanOpen(true)}>
+            {t.scanNow}
+          </button>
+
           <div className="language" role="group" aria-label={t.language}>
             <button
               type="button"
@@ -142,6 +158,14 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      <ScanDialog
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        t={t}
+        onResult={addScanResult}
+        onShowResult={showScanResult}
+      />
 
       <div className="layout">
         <nav className="sidebar" aria-label="Menu">

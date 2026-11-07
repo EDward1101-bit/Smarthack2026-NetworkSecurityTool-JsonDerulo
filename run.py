@@ -90,6 +90,18 @@ def web_port():
     return env.get("NETCHECK_PORT", "8000")
 
 
+def scan_now_hint():
+    """A one-line hint when the page's "Scan now" cannot work yet, else None."""
+    sys.path.insert(0, str(ROOT))
+    from netchecks.nmaprights import SETUP_COMMAND, nmap_has_raw_rights   # standard library only
+    nmap = shutil.which("nmap")
+    if nmap is None:
+        return "Note: \"Scan now\" needs nmap (Fedora/Nobara: sudo dnf install nmap)."
+    if os.name != "nt" and os.geteuid() != 0 and not nmap_has_raw_rights(nmap):
+        return f"Note: to use \"Scan now\" in the page, allow nmap to scan once:\n  {SETUP_COMMAND}"
+    return None
+
+
 def run(cmd, cwd=ROOT):
     try:
         result = subprocess.run(cmd, cwd=cwd)
@@ -140,6 +152,9 @@ def main(args):
     setup_python()
     setup_frontend()
     if not args:
+        hint = scan_now_hint()
+        if hint:
+            print(f"\n{hint}", flush=True)
         print(f"\nNetCheck is starting: open http://127.0.0.1:{web_port()}  (Ctrl+C to stop)\n",
               flush=True)
     try:

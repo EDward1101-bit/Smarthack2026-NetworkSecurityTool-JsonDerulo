@@ -34,6 +34,7 @@ from typing import NamedTuple
 from defusedxml.ElementTree import fromstring
 
 from netchecks.guardrail import GuardrailError, check_target
+from netchecks.nmaprights import SETUP_COMMAND, nmap_has_raw_rights
 from netchecks.ports import nmap_port_spec
 
 # FR-04: nmap's top 1000 TCP ports (+ catalog ports outside them) and UDP 53,123,161,1900,5353.
@@ -196,22 +197,23 @@ def split_port_spec(spec):
     return tcp.removeprefix("T:").rstrip(","), udp
 
 
-# Shared by both passes: <=100 packets/s (brief guideline), LAN timing, progress line.
-COMMON_OPTIONS = ["-T4", "--max-rate", "100", "--stats-every", "15s"]
+# Shared by both passes: <=100 packets/s (brief guideline), LAN timing.
+COMMON_OPTIONS = ["-T4", "--max-rate", "100"]
 
 
-def tcp_command(nmap, tcp_ports, target, xml_path):
+def tcp_command(nmap, tcp_ports, target, xml_path, stats="15s"):
     # -sT (full TCP connect) instead of -sS (raw SYN): a SYN scan of this machine's
     # own IP gets no replies from Docker-published ports (all "filtered"), while a
     # connect scan sees them. Same results on other hosts.
+    # --stats-every: nmap prints a progress line that often (the page uses 2s).
     return [nmap, "-sT", "-sV", "--script", "http-title", "-p", tcp_ports,
-            *COMMON_OPTIONS, "-oX", xml_path, target]
+            *COMMON_OPTIONS, "--stats-every", stats, "-oX", xml_path, target]
 
 
-def udp_command(nmap, udp_ports, hosts, xml_path):
+def udp_command(nmap, udp_ports, hosts, xml_path, stats="15s"):
     # -Pn: the hosts were just found up by the TCP pass, no need to discover them again.
     return [nmap, "-sU", "-sV", "--version-intensity", "0", "-Pn", "-p", udp_ports,
-            *COMMON_OPTIONS, "-oX", xml_path, *hosts]
+            *COMMON_OPTIONS, "--stats-every", stats, "-oX", xml_path, *hosts]
 
 
 def _ipv4(host):
@@ -256,23 +258,102 @@ def merge_scans(tcp_xml, udp_xml):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def _run_nmap(cmd, label):
-    """Run one nmap pass (with sudo where needed); nmap shows its progress itself."""
-    if not IS_WINDOWS and os.geteuid() != 0:
-        cmd = ["sudo", *cmd]
+class NeedsSetup(ScanError):
+    """nmap may not send raw packets and sudo is not allowed here (the web page)."""
+
+
+class ScanCancelled(ScanError):
+    pass
+
+
+def with_rights(cmd, allow_sudo=True):
+    """How nmap gets the right to send raw packets (UDP scan, finding devices):
+      - already root / Windows (the Administrator check is in run_scan): as is
+      - nmap has the raw-packet capability (setcap, see nmaprights.py): --privileged, no password
+      - otherwise sudo, which asks for a password: terminal only, never the web page."""
+    if IS_WINDOWS or os.geteuid() == 0:
+        return list(cmd)
+    if nmap_has_raw_rights(cmd[0]):
+        return [cmd[0], "--privileged", *cmd[1:]]
+    if allow_sudo:
+        return ["sudo", *cmd]
+    raise NeedsSetup("nmap needs a one-time permission to scan from the page. Run this "
+                     f"in a terminal, then try again:  {SETUP_COMMAND}")
+
+
+class ScanControl:
+    """Lets another thread (the web page's Cancel button) stop a running scan."""
+
+    def __init__(self):
+        self.cancelled = False
+        self.process = None
+
+    def attach(self, process):
+        self.process = process
+        if self.cancelled:
+            process.terminate()
+
+    def cancel(self):
+        self.cancelled = True
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+
+
+# nmap's progress lines, e.g. "Connect Scan Timing: About 40.00% done; ETC: 21:50 (0:00:09 remaining)".
+# Each step of each pass gets a slice of one 0-100 progress bar (TCP pass 0-70, UDP pass 70-100).
+_TIMING = re.compile(r"^(?P<step>[A-Za-z][\w ]*?)\.? Timing: About (?P<percent>[\d.]+)% done")
+PROGRESS_SLICES = {
+    "tcp": [(("Ping", "ARP", "DNS"), 0, 5), (("Connect Scan", "SYN"), 5, 40),
+            (("Service scan",), 40, 62), (("NSE",), 62, 70)],
+    "udp": [(("UDP Scan",), 70, 85), (("Service scan",), 85, 98), (("NSE",), 98, 99)],
+}
+PASS_DONE = {"tcp": 70, "udp": 100}
+
+
+def progress_from_line(pass_name, line):
+    """Overall percent (0-100) for one nmap output line, or None if it is not a progress line."""
+    match = _TIMING.match(line.strip())
+    if not match:
+        return None
+    step, percent = match["step"], min(float(match["percent"]), 100.0)
+    for words, low, high in PROGRESS_SLICES[pass_name]:
+        if any(word in step for word in words):
+            return round(low + (high - low) * percent / 100)
+    return None
+
+
+def _run_nmap(cmd, label, allow_sudo=True, on_line=None, control=None):
+    """Run one nmap pass. Without on_line nmap prints its progress in the terminal;
+    with on_line every output line goes to on_line (the web page's progress bar)."""
+    cmd = with_rights(cmd, allow_sudo)
     print(f"{label}...", flush=True)
     start = time.monotonic()
-    rc = subprocess.run(cmd).returncode
+    if on_line is None:
+        rc = subprocess.run(cmd).returncode
+    else:
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, bufsize=1)
+        if control is not None:
+            control.attach(process)
+        for line in process.stdout:
+            on_line(line)
+        rc = process.wait()
+    if control is not None and control.cancelled:
+        raise ScanCancelled("the scan was stopped.")
     if rc != 0:
         raise ScanError(f"nmap failed during the {label.lower()} (exit code {rc}).")
     seconds = round(time.monotonic() - start)
     print(f"{label} done in {seconds // 60} min {seconds % 60} s.", flush=True)
 
 
-def run_scan(target, out_path, confirm, ports=PORTS):
+def run_scan(target, out_path, confirm, ports=PORTS, on_progress=None, control=None,
+             allow_sudo=True):
     """Scan `target` (after the guardrail) and write the XML to out_path.
 
     target=None -> the whole connected subnet. Without confirm=True nmap is not started.
+    on_progress(stage, percent): called with "tcp"/"udp" and an overall 0-100 percent.
+    control: a ScanControl, to cancel from another thread.
+    allow_sudo=False: never ask for a password (the web page); raises NeedsSetup instead.
     Raises ScanError on any problem.
     """
     info, net = resolve_target(target)
@@ -288,22 +369,41 @@ def run_scan(target, out_path, confirm, ports=PORTS):
         raise ScanError("open the terminal as Administrator (nmap -sU needs admin).")
 
     tcp_ports, udp_ports = split_port_spec(ports)
+    stats = "2s" if on_progress else "15s"   # the page's progress bar wants frequent updates
+
+    def follow(pass_name):
+        if on_progress is None:
+            return None
+
+        def on_line(line):
+            percent = progress_from_line(pass_name, line)
+            if percent is not None:
+                on_progress(pass_name, percent)
+        return on_line
+
+    def done(pass_name):
+        if on_progress is not None:
+            on_progress(pass_name, PASS_DONE[pass_name])
+
     started = time.monotonic()
     # nmap (through sudo) writes into our own temporary folder; we then write the final
     # file ourselves, so it belongs to the current user and not to root.
     with tempfile.TemporaryDirectory() as tmp:
         tcp_path = os.path.join(tmp, "tcp.xml")
-        _run_nmap(tcp_command(nmap, tcp_ports, str(net), tcp_path), "TCP scan")
+        _run_nmap(tcp_command(nmap, tcp_ports, str(net), tcp_path, stats), "TCP scan",
+                  allow_sudo, follow("tcp"), control)
+        done("tcp")
         with open(tcp_path, "rb") as f:
             result = f.read()
 
         hosts = up_hosts(result)
         if udp_ports and hosts:
             udp_path = os.path.join(tmp, "udp.xml")
-            _run_nmap(udp_command(nmap, udp_ports, hosts, udp_path),
-                      f"UDP scan of {len(hosts)} device(s)")
+            _run_nmap(udp_command(nmap, udp_ports, hosts, udp_path, stats),
+                      f"UDP scan of {len(hosts)} device(s)", allow_sudo, follow("udp"), control)
             with open(udp_path, "rb") as f:
                 result = merge_scans(result, f.read())
+        done("udp")
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "wb") as f:

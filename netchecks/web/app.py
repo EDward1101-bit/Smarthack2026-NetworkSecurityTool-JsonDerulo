@@ -10,6 +10,8 @@ import csv
 import os
 import re
 import tempfile
+import threading
+import time
 from dataclasses import asdict
 
 from fastapi import FastAPI, HTTPException, Response, UploadFile
@@ -22,7 +24,9 @@ from netchecks.db import HistoryStore, default_path
 from netchecks.devicetype import guess_device_type, guess_for_host
 from netchecks.explainer import load_fallback_explanations
 from netchecks.parser import MAX_SCAN_BYTES, parse_scan_file
-from netchecks.scanner import ScanError, get_network_info
+from netchecks.nmaprights import SETUP_COMMAND, nmap_has_raw_rights
+from netchecks.scanner import (NeedsSetup, ScanCancelled, ScanControl, ScanError, find_nmap,
+                               get_network_info, resolve_target, run_scan)
 
 PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_ROOT = os.path.dirname(PACKAGE_DIR)
@@ -336,6 +340,110 @@ def ask_question(req: AskRequest):
                     "answer": assistant.answer_preset(req.preset, findings_csv, scores_csv, lang)}
         # Typed question: AI when available, checked against the scan; else built-in text.
         return assistant.ask(req.question, findings_csv, scores_csv, lang)
+
+
+# ---------- "Scan now": a live scan started from the page ----------
+#
+# The page runs as a normal user (NFR-04), so it never uses sudo: nmap needs the one-time
+# raw-packet permission from netchecks/nmaprights.py. One scan at a time, in a background
+# thread; the page asks for its progress every second. The guardrail (connected network +
+# NETCHECK_ALLOWLIST) applies exactly as in the terminal.
+
+SCAN_DIR = os.path.join(REPO_ROOT, "output", "scans")
+_scan_lock = threading.Lock()
+_scan = {"state": "idle"}     # idle | running | done | error | cancelled
+_scan_control = None
+
+
+def scan_status():
+    with _scan_lock:
+        return dict(_scan)
+
+
+def _scan_update(**fields):
+    with _scan_lock:
+        # The bar never goes backwards (nmap's estimates can).
+        if "percent" in fields and fields["percent"] < _scan.get("percent", 0):
+            fields.pop("percent")
+        _scan.update(fields)
+
+
+def scan_readiness():
+    """(ready, reason): can the page start a full scan on this computer?"""
+    nmap = find_nmap()
+    if not nmap:
+        return False, "no_nmap"
+    if os.name != "nt" and os.geteuid() != 0 and not nmap_has_raw_rights(nmap):
+        return False, "needs_setup"
+    return True, None
+
+
+def _scan_worker(control):
+    out = os.path.join(SCAN_DIR, f"scan-{time.strftime('%Y%m%d-%H%M%S')}.xml")
+    try:
+        run_scan(None, out, confirm=True, allow_sudo=False, control=control,
+                 on_progress=lambda stage, percent: _scan_update(stage=stage, percent=percent))
+        _scan_update(stage="saving", percent=99)
+        result = analyse_and_save(out, os.path.basename(out))   # history + "changes" (FR-13)
+        if not result["ok"]:
+            raise ScanError("nmap's result could not be read.")
+        _scan_update(state="done", stage="done", percent=100, result=result)
+    except ScanCancelled:
+        _scan_update(state="cancelled")
+    except NeedsSetup as e:
+        _scan_update(state="error", reason="needs_setup", message=str(e))
+    except ScanError as e:
+        _scan_update(state="error", reason="scan_error", message=str(e))
+    except Exception:   # never leave the page waiting forever
+        _scan_update(state="error", reason="unexpected", message="The scan stopped unexpectedly.")
+
+
+@app.get("/api/scan/info")
+def scan_info():
+    """What the "Scan now" window shows before starting: the network and whether it can scan."""
+    ready, reason = scan_readiness()
+    network_info, refused = None, None
+    try:
+        info, net = resolve_target(None)     # the guardrail decides what may be scanned
+        network_info = {"interface": info.interface, "ip": info.ip, "gateway": info.gateway,
+                        "target": str(net), "addresses": net.num_addresses}
+    except ScanError as e:
+        refused = str(e)
+    return {"ready": ready, "reason": reason, "setup_command": SETUP_COMMAND,
+            "network": network_info, "refused": refused, "job": scan_status()}
+
+
+class ScanRequest(BaseModel):
+    confirm: bool = False
+
+
+@app.post("/api/scan")
+def scan_start(req: ScanRequest):
+    """Start scanning the connected network. Like --confirm in the terminal, nothing
+    starts without confirm=true (the page sends it from its confirmation button)."""
+    global _scan_control
+    if not req.confirm:
+        raise HTTPException(400, "A live scan needs confirm=true (only scan your own network).")
+    with _scan_lock:
+        if _scan.get("state") == "running":
+            raise HTTPException(409, "A scan is already running.")
+        _scan_control = ScanControl()
+        _scan.clear()
+        _scan.update(state="running", stage="tcp", percent=0, started=time.time())
+    threading.Thread(target=_scan_worker, args=(_scan_control,), daemon=True).start()
+    return scan_status()
+
+
+@app.get("/api/scan/status")
+def scan_progress():
+    return scan_status()
+
+
+@app.post("/api/scan/cancel")
+def scan_cancel():
+    if _scan_control is not None and scan_status().get("state") == "running":
+        _scan_control.cancel()
+    return scan_status()
 
 
 # The built React app (npm run build) is served at "/" when it exists.

@@ -911,3 +911,66 @@ input[type="radio"] {
     margin-left: 0;
   }
 }
+
+/* ---------- "Scan now" window ---------- */
+
+.scan-button {
+  white-space: nowrap;
+}
+
+.scan-dialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--white);
+  color: var(--text);
+}
+
+.scan-dialog::backdrop {
+  background: rgba(31, 42, 48, 0.55);
+}
+
+.scan-dialog .info-table {
+  margin-bottom: 12px;
+}
+
+.scan-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.scan-progress progress {
+  flex: 1;
+  height: 18px;
+  appearance: none;
+  border: 1px solid #c3ccd1;
+  background: #dfe5e8;
+}
+
+.scan-progress progress::-webkit-progress-bar {
+  background: #dfe5e8;
+}
+
+.scan-progress progress::-webkit-progress-value {
+  background: var(--teal);
+}
+
+.scan-progress progress::-moz-progress-bar {
+  background: var(--teal);
+}
+
+.scan-percent {
+  min-width: 3.5em;
+  text-align: right;
+  font-weight: 700;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 16px;
+}

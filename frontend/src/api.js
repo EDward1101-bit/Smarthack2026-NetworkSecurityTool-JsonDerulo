@@ -70,3 +70,28 @@ export function askAboutScan(scan, lang, { question = "", preset = "" }) {
     body: JSON.stringify(body),
   });
 }
+
+// ---------- "Scan now" ----------
+
+// { ready, reason, setup_command, network: { interface, ip, gateway, target, addresses }, refused, job }
+export function getScanInfo() {
+  return request("/api/scan/info");
+}
+
+// Starts a live scan of the connected network. confirm=true is the user's "Start scan" click.
+export function startScan() {
+  return request("/api/scan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirm: true }),
+  });
+}
+
+// { state: idle|running|done|error|cancelled, stage, percent, result?, reason?, message? }
+export function getScanStatus() {
+  return request("/api/scan/status");
+}
+
+export function cancelScan() {
+  return request("/api/scan/cancel", { method: "POST" });
+}

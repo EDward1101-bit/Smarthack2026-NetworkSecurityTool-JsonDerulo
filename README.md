@@ -106,6 +106,18 @@ python -m netchecks --scan --confirm
 
 It checks nmap's top 1,000 TCP ports plus UDP 53, 123, 161, 1900 and 5353, at no more than 100 packets per second. You can also point it at a single device: `--scan 172.20.10.5 --confirm`. The result is saved in `output/scans/` and added to your history automatically.
 
+#### From the web page: "Scan now"
+
+The **Scan now** button at the top of the page scans the whole network you're connected to, with a progress bar. It shows the network first and only starts when you press **Start scan** (the page's version of `--confirm`); the guardrail and `NETCHECK_ALLOWLIST` apply exactly as in the terminal. You can close the window while it runs and open it again to see the progress. The result is saved in your history like any other scan, so the page shows what changed since the last one, for example a phone that just joined.
+
+The page runs as a normal user and never asks for your password, so nmap needs a **one-time permission** to send the raw packets a full scan uses (UDP ports, finding devices). On Linux, run once:
+
+```bash
+sudo setcap cap_net_raw,cap_net_admin+eip $(command -v nmap)
+```
+
+Only nmap gets this one right; the page, the analyser and the history keep running unprivileged (NFR-04). Terminal scans then stop asking for `sudo` too. Two things to know: an nmap update removes the permission (run the command again), and any user on that computer can then run raw nmap scans. To take it back: `sudo setcap -r $(command -v nmap)`. Until it is set, the window shows this command instead of a Start button, and `python run.py` reminds you when it starts.
+
 ### 4. History, from the terminal
 
 ```bash
