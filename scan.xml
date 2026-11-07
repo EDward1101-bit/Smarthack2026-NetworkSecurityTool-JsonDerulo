@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/bin/../share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.92 scan initiated Sat Nov  7 17:47:07 2026 as: /usr/bin/nmap -sT -sU -sV -&#45;script http-title -p T:21,1883,2323,6379,8080,U:53,123,161,1900,5353 -&#45;max-rate 100 -oX - 10.194.74.251/32 -->
+<nmaprun scanner="nmap" args="/usr/bin/nmap -sT -sU -sV -&#45;script http-title -p T:21,1883,2323,6379,8080,U:53,123,161,1900,5353 -&#45;max-rate 100 -oX - 10.194.74.251/32" start="1794066427" startstr="Sat Nov  7 17:47:07 2026" version="7.92" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="5" services="21,1883,2323,6379,8080"/>
+<scaninfo type="udp" protocol="udp" numservices="5" services="53,123,161,1900,5353"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1794066427" endtime="1794066441"><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="10.194.74.251" addrtype="ipv4"/>
+<hostnames>
+<hostname name="andrei-pc" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="21"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ftp" product="vsftpd" version="2.3.4" ostype="Unix" method="probed" conf="10"><cpe>cpe:/a:vsftpd:vsftpd:2.3.4</cpe></service></port>
+<port protocol="tcp" portid="1883"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="mosquitto version 1.6.15" method="probed" conf="10"/><script id="mqtt-subscribe" output="&#xa;  Topics and their most recent payloads: &#xa;    $SYS/broker/load/connections/15min: 0.39&#xa;    $SYS/broker/load/bytes/received/1min: 77.27&#xa;    $SYS/broker/load/publish/sent/15min: 7.11&#xa;    $SYS/broker/clients/total: 9&#xa;    $SYS/broker/clients/maximum: 9&#xa;    $SYS/broker/load/sockets/1min: 3.29&#xa;    $SYS/broker/load/messages/sent/1min: 34.88&#xa;    $SYS/broker/clients/active: 1&#xa;    $SYS/broker/load/messages/received/1min: 3.41&#xa;    $SYS/broker/load/sockets/5min: 1.33&#xa;    $SYS/broker/load/bytes/sent/15min: 288.25&#xa;    $SYS/broker/bytes/received: 635&#xa;    $SYS/broker/load/connections/5min: 0.90&#xa;    $SYS/broker/store/messages/count: 30&#xa;    $SYS/broker/load/bytes/sent/1min: 1320.78&#xa;    $SYS/broker/load/publish/sent/1min: 31.52&#xa;    $SYS/broker/uptime: 6732 seconds&#xa;    $SYS/broker/subscriptions/count: 18&#xa;    $SYS/broker/load/bytes/sent/5min: 647.49&#xa;    $SYS/broker/messages/sent: 467&#xa;    $SYS/broker/load/connections/1min: 2.24&#xa;    $SYS/broker/load/messages/sent/15min: 7.70&#xa;    $SYS/broker/load/bytes/received/15min: 13.67&#xa;    $SYS/broker/publish/messages/sent: 440&#xa;    $SYS/broker/bytes/sent: 17671&#xa;    $SYS/broker/publish/bytes/sent: 1918&#xa;    $SYS/broker/messages/stored: 30&#xa;    $SYS/broker/retained messages/count: 31&#xa;    $SYS/broker/messages/received: 34&#xa;    $SYS/broker/store/messages/bytes: 154&#xa;    $SYS/broker/load/sockets/15min: 0.59&#xa;    $SYS/broker/load/bytes/received/5min: 31.17&#xa;    $SYS/broker/load/messages/sent/5min: 17.24&#xa;    $SYS/broker/clients/connected: 1&#xa;    $SYS/broker/load/publish/sent/5min: 15.89&#xa;    $SYS/broker/version: mosquitto version 1.6.15&#xa;    $SYS/broker/load/messages/received/15min: 0.66&#xa;    $SYS/broker/load/messages/received/5min: 1.46"><table key="Topics and their most recent payloads">
+<elem key="$SYS/broker/load/connections/15min">0.39</elem>
+<elem key="$SYS/broker/load/bytes/received/1min">77.27</elem>
+<elem key="$SYS/broker/load/publish/sent/15min">7.11</elem>
+<elem key="$SYS/broker/clients/total">9</elem>
+<elem key="$SYS/broker/clients/maximum">9</elem>
+<elem key="$SYS/broker/load/sockets/1min">3.29</elem>
+<elem key="$SYS/broker/load/messages/sent/1min">34.88</elem>
+<elem key="$SYS/broker/clients/active">1</elem>
+<elem key="$SYS/broker/load/messages/received/1min">3.41</elem>
+<elem key="$SYS/broker/load/sockets/5min">1.33</elem>
+<elem key="$SYS/broker/load/bytes/sent/15min">288.25</elem>
+<elem key="$SYS/broker/bytes/received">635</elem>
+<elem key="$SYS/broker/load/connections/5min">0.90</elem>
+<elem key="$SYS/broker/store/messages/count">30</elem>
+<elem key="$SYS/broker/load/bytes/sent/1min">1320.78</elem>
+<elem key="$SYS/broker/load/publish/sent/1min">31.52</elem>
+<elem key="$SYS/broker/uptime">6732 seconds</elem>
+<elem key="$SYS/broker/subscriptions/count">18</elem>
+<elem key="$SYS/broker/load/bytes/sent/5min">647.49</elem>
+<elem key="$SYS/broker/messages/sent">467</elem>
+<elem key="$SYS/broker/load/connections/1min">2.24</elem>
+<elem key="$SYS/broker/load/messages/sent/15min">7.70</elem>
+<elem key="$SYS/broker/load/bytes/received/15min">13.67</elem>
+<elem key="$SYS/broker/publish/messages/sent">440</elem>
+<elem key="$SYS/broker/bytes/sent">17671</elem>
+<elem key="$SYS/broker/publish/bytes/sent">1918</elem>
+<elem key="$SYS/broker/messages/stored">30</elem>
+<elem key="$SYS/broker/retained messages/count">31</elem>
+<elem key="$SYS/broker/messages/received">34</elem>
+<elem key="$SYS/broker/store/messages/bytes">154</elem>
+<elem key="$SYS/broker/load/sockets/15min">0.59</elem>
+<elem key="$SYS/broker/load/bytes/received/5min">31.17</elem>
+<elem key="$SYS/broker/load/messages/sent/5min">17.24</elem>
+<elem key="$SYS/broker/clients/connected">1</elem>
+<elem key="$SYS/broker/load/publish/sent/5min">15.89</elem>
+<elem key="$SYS/broker/version">mosquitto version 1.6.15</elem>
+<elem key="$SYS/broker/load/messages/received/15min">0.66</elem>
+<elem key="$SYS/broker/load/messages/received/5min">1.46</elem>
+</table>
+</script></port>
+<port protocol="tcp" portid="2323"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="telnet" product="Linux telnetd" ostype="Linux" method="probed" conf="10"><cpe>cpe:/o:linux:linux_kernel</cpe></service></port>
+<port protocol="tcp" portid="6379"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="redis" product="Redis key-value store" version="7.4.12" method="probed" conf="10"><cpe>cpe:/a:redislabs:redis:7.4.12</cpe></service></port>
+<port protocol="tcp" portid="8080"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http" product="nginx" version="1.31.8" method="probed" conf="10"><cpe>cpe:/a:igor_sysoev:nginx:1.31.8</cpe></service><script id="http-title" output="Router Admin Login"><elem key="title">Router Admin Login</elem>
+</script><script id="http-server-header" output="nginx/1.31.8"><elem>nginx/1.31.8</elem>
+</script></port>
+<port protocol="udp" portid="53"><state state="closed" reason="port-unreach" reason_ttl="64"/><service name="domain" method="table" conf="3"/></port>
+<port protocol="udp" portid="123"><state state="closed" reason="port-unreach" reason_ttl="64"/><service name="ntp" method="table" conf="3"/></port>
+<port protocol="udp" portid="161"><state state="closed" reason="port-unreach" reason_ttl="64"/><service name="snmp" method="table" conf="3"/></port>
+<port protocol="udp" portid="1900"><state state="closed" reason="port-unreach" reason_ttl="64"/><service name="upnp" method="table" conf="3"/></port>
+<port protocol="udp" portid="5353"><state state="open" reason="udp-response" reason_ttl="255"/><service name="mdns" product="DNS-based service discovery" method="probed" conf="10"/></port>
+</ports>
+<times srtt="88" rttvar="401" to="100000"/>
+</host>
+<runstats><finished time="1794066441" timestr="Sat Nov  7 17:47:21 2026" summary="Nmap done at Sat Nov  7 17:47:21 2026; 1 IP address (1 host up) scanned in 14.18 seconds" elapsed="14.18" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>
