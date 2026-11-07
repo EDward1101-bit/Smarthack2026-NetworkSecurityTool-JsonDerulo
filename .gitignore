@@ -11,7 +11,10 @@ venv/
 
 # local data (history DB, generated results)
 *.db
+*.db-journal
+*.salt
 *.sqlite
+data/
 output/
 
 # editor / OS

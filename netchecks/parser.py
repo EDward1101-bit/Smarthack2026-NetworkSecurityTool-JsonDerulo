@@ -39,16 +39,39 @@ def check_outdated(product, version):
     return False
 
 
-def parse_scan_file(file_path):
-    """Never raises: anything wrong with the file gives {"error": "ERROR"},
-    so one bad file cannot stop the export of the others."""
+def mask_mac(mac):
+    """"50:c7:bf:88:24:57" -> "50:C7:BF:XX:XX:XX" (keeps only the vendor prefix)."""
+    parts = (mac or "").upper().split(":")
+    if len(parts) != 6:
+        return ""
+    return ":".join(parts[:3] + ["XX"] * 3)
+
+
+def scan_meta(root):
+    """Target and start time of the scan, from the <nmaprun> attributes."""
+    args = (root.get("args") or "").split()
     try:
-        return _parse_scan_file(file_path)
+        start = int(root.get("start", ""))
+    except ValueError:
+        start = None
+    return {"target": args[-1] if args else "", "start": start}
+
+
+def parse_scan_file(file_path, mac_hasher=None):
+    """Never raises: anything wrong with the file gives {"error": "ERROR"},
+    so one bad file cannot stop the export of the others.
+
+    mac_hasher: optional function raw MAC -> salted hash (history identity).
+    The raw MAC never leaves this function; hosts only carry the masked MAC
+    and the hash.
+    """
+    try:
+        return _parse_scan_file(file_path, mac_hasher)
     except Exception:
         return {"error": "ERROR"}
 
 
-def _parse_scan_file(file_path):
+def _parse_scan_file(file_path, mac_hasher=None):
     filename = os.path.basename(file_path)
 
     root = parse(file_path).getroot()
@@ -56,28 +79,36 @@ def _parse_scan_file(file_path):
         return {"error": "ERROR"}     # valid XML but not an nmap scan
 
     hosts = []
-    
+    identified = []                   # per host: has a MAC vendor or a hostname element
+
     # PHASE 1: Data Extraction into Models
     for host_node in root.findall("host"):
         ip_addr = ""
-        has_mac_vendor = False
-        
+        mac = ""
+        vendor = ""
+
         for address in host_node.findall("address"):
             if address.get("addrtype") == "ipv4":
                 ip_addr = address.get("addr")
             elif address.get("addrtype") == "mac":
-                if address.get("vendor"):
-                    has_mac_vendor = True
-                    
+                mac = address.get("addr", "")
+                vendor = address.get("vendor", "")
+
+        hostname = ""
         has_hostname = False
         hostnames = host_node.find("hostnames")
         if hostnames is not None and len(hostnames.findall("hostname")) > 0:
             has_hostname = True
-            
+            hostname = next((h.get("name") for h in hostnames.findall("hostname")
+                             if h.get("name")), "")
+
+        identified.append(bool(vendor) or has_hostname)
         host_obj = Host(
             ip=ip_addr if ip_addr else "",
-            vendor="HasVendor" if has_mac_vendor else "", 
-            hostname="HasHostname" if has_hostname else ""
+            mac_masked=mask_mac(mac),
+            mac_hash=mac_hasher(mac) if (mac_hasher and mac) else "",
+            vendor=vendor,
+            hostname=hostname,
         )
         
         ports_node = host_node.find("ports")
@@ -115,7 +146,7 @@ def _parse_scan_file(file_path):
 
     # PHASE 2: Evaluate Rules and Generate Finding Models
     findings = []
-    for host in hosts:
+    for host, is_identified in zip(hosts, identified):
         smb_ports = []
         
         for port in host.ports:
@@ -182,7 +213,7 @@ def _parse_scan_file(file_path):
                 ))
 
         # Complex Rule: Unknown Device
-        if not host.vendor and not host.hostname and len(host.ports) > 0:
+        if not is_identified and len(host.ports) > 0:
             findings.append(Finding(
                 file=filename, ip=host.ip, port=None,
                 code="UNKNOWN_DEVICE", severity="low", points=5,
@@ -194,5 +225,7 @@ def _parse_scan_file(file_path):
 
     return {
         "findings": findings,
-        "score": network_score
+        "score": network_score,
+        "hosts": hosts,
+        "meta": scan_meta(root),
     }

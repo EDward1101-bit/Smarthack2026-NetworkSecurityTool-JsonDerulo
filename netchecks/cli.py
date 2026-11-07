@@ -2,12 +2,15 @@ import os
 import csv
 import argparse
 import ipaddress
+import json
 import sys
 
 if __package__ in (None, ""):
     # Run as a script (python netchecks/cli.py): make the repo root importable.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from netchecks import history
+from netchecks.db import HistoryStore, default_path
 from netchecks.parser import parse_scan_file
 from netchecks.scanner import ScanError, run_scan
 
@@ -58,6 +61,135 @@ def export_folder(folder_path, out_dir="."):
     print(f"Exported findings.csv and scores.csv for {len(scores_data)} files.")
 
 
+# ---------------------------------------------------------------- history output
+
+def _where(item):
+    port = "" if item.get("port") is None else f":{item['port']}"
+    return f"{item['name']} ({item['ip']}{port})"
+
+
+def format_diff(d):
+    s, b, a = d["score"], d["before"], d["after"]
+    sign = "+" if s["delta"] > 0 else ""
+    lines = [f"Network {d['network']}: scan #{b['scan_id']} ({b['source_file']}) -> "
+             f"scan #{a['scan_id']} ({a['source_file']})",
+             f"  Score: {s['before']} -> {s['after']} ({sign}{s['delta']})"]
+
+    def section(title, items, fmt):
+        if items:
+            lines.append(f"  {title} ({len(items)}):")
+            lines.extend(f"    - {fmt(x)}" for x in items)
+
+    section("New devices", d["devices"]["new"], lambda x: f"{x['name']} ({x['ip']})")
+    section("Devices not seen any more", d["devices"]["removed"], lambda x: f"{x['name']} ({x['ip']})")
+    section("Devices with a new IP", d["devices"]["moved"],
+            lambda x: f"{x['name']}: {x['ip_before']} -> {x['ip_after']}")
+    section("Ports opened", d["ports"]["opened"],
+            lambda x: f"{x['protocol']}/{x['port']} {x['service']} on {x['name']} ({x['ip']})")
+    section("Ports closed", d["ports"]["closed"],
+            lambda x: f"{x['protocol']}/{x['port']} {x['service']} on {x['name']} ({x['ip']})")
+    section("Resolved findings", d["findings"]["resolved"], lambda x: f"{x['code']} on {_where(x)}")
+    section("New findings", d["findings"]["new"], lambda x: f"{x['code']} on {_where(x)}")
+    section("Still open", d["findings"]["still_open"], lambda x: f"{x['code']} on {_where(x)}")
+    section("Not re-checked (device offline)", d["findings"]["unverified"],
+            lambda x: f"{x['code']} on {_where(x)}")
+    if len(lines) == 2:
+        lines.append("  No changes.")
+    return "\n".join(lines)
+
+
+def _print_import(r, as_json):
+    if as_json:
+        print(json.dumps(r, indent=2))
+        return
+    if r["duplicate"]:
+        print(f"Already in history as scan #{r['scan_id']} (network {r['network']}).")
+        return
+    print(f"Saved as scan #{r['scan_id']} (network {r['network']}), score {r['score']}, "
+          f"{len(r['devices'])} devices.")
+    for alert in (r["diff"] or {}).get("alerts", []):
+        if alert["type"] == "new_device":
+            print(f"  ALERT: new device {alert['name']} ({alert['ip']})")
+        else:
+            print(f"  ALERT: new open port {alert['protocol']}/{alert['port']} {alert['service']} "
+                  f"on {alert['name']} ({alert['ip']})")
+    print(format_diff(r["diff"]) if r["diff"] else "  First scan of this network, nothing to compare yet.")
+
+
+def run_history(action, args):
+    """--history add FILE | list | diff [A B] | trend [NETWORK] | delete-all"""
+    action, rest = action[0], action[1:]
+
+    if action == "delete-all":
+        path = default_path()
+        if not args.confirm:
+            sys.exit(f"This deletes all scan history in {path}. Add --confirm to do it.")
+        removed = history.delete_all(path)
+        print(f"History deleted ({len(removed)} files removed)." if removed else "No history to delete.")
+        return
+
+    with HistoryStore() as store:
+        if action == "add":
+            if not rest:
+                sys.exit("Usage: --history add FILE [FILE ...]")
+            for path in rest:
+                try:
+                    _print_import(history.import_scan(store, path, args.network), args.json)
+                except history.HistoryError as e:
+                    print(f"ERROR: {e}", file=sys.stderr)
+
+        elif action == "list":
+            scans = history.list_scans(store, args.network)
+            if args.json:
+                print(json.dumps(scans, indent=2))
+            elif not scans:
+                print("History is empty. Import a scan with --history add FILE.")
+            else:
+                print(f"{'#':>4}  {'network':<20} {'scanned at':<21} {'score':>5}  {'devices':>7}  file")
+                for s in scans:
+                    print(f"{s['scan_id']:>4}  {s['network']:<20} {s['scanned_at']:<21} "
+                          f"{s['score']:>5}  {s['devices']:>7}  {s['source_file']}")
+
+        elif action == "diff":
+            try:
+                if len(rest) == 2:
+                    d = history.diff(store, int(rest[0]), int(rest[1]))
+                elif not rest:
+                    latest = history.latest_scan_id(store, args.network)
+                    if latest is None:
+                        sys.exit("History is empty.")
+                    d = history.diff_with_previous(store, latest)
+                    if d is None:
+                        sys.exit("Only one scan of this network; nothing to compare yet.")
+                else:
+                    sys.exit("Usage: --history diff [SCAN_A SCAN_B]")
+            except ValueError:
+                sys.exit("Scan ids must be numbers (see --history list).")
+            except history.HistoryError as e:
+                sys.exit(f"ERROR: {e}")
+            print(json.dumps(d, indent=2) if args.json else format_diff(d))
+
+        elif action == "trend":
+            network = rest[0] if rest else args.network
+            if not network:
+                nets = history.list_networks(store)
+                if len(nets) != 1:
+                    sys.exit("Usage: --history trend NETWORK  (networks: "
+                             + ", ".join(n["network"] for n in nets) + ")")
+                network = nets[0]["network"]
+            points = history.trend(store, network)
+            if args.json:
+                print(json.dumps(points, indent=2))
+            else:
+                print(f"Score trend for {network}:")
+                for p in points:
+                    delta = "" if p["delta"] is None else f" ({'+' if p['delta'] > 0 else ''}{p['delta']})"
+                    print(f"  #{p['scan_id']:<4} {p['scanned_at']}  {p['score']:>3}{delta}  {p['source_file']}")
+
+        else:
+            sys.exit(f"Unknown history action '{action}'. Use add, list, diff, trend or delete-all.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
     parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
@@ -66,12 +198,21 @@ def main():
                         help="Live scan. TARGET = IP or subnet inside the connected network "
                              "(omit for the whole connected subnet, max /24)")
     parser.add_argument("--scan-out", default="scan.xml", help="XML file for --scan")
-    parser.add_argument("--confirm", action="store_true", help="Mandatory flag for live scans")
+    parser.add_argument("--confirm", action="store_true",
+                        help="Mandatory flag for live scans and for --history delete-all")
+    parser.add_argument("--history", nargs="+", metavar="ACTION",
+                        help="Scan history: add FILE... | list | diff [A B] | trend [NETWORK] | "
+                             "delete-all (needs --confirm). DB: $NETCHECK_DB or data/history.db")
+    parser.add_argument("--network", help="Network label for history (default: the scanned subnet)")
+    parser.add_argument("--json", action="store_true", help="History output as JSON")
 
     args = parser.parse_args()
 
     if args.export:
         export_folder(args.export, args.out_dir)
+
+    elif args.history:
+        run_history(args.history, args)
 
     elif args.scan is not None:
         try:
@@ -82,6 +223,8 @@ def main():
         if "error" in result:
             sys.exit("ERROR: nmap output could not be parsed.")
         print(f"{len(result['findings'])} findings, network score {result['score']}")
+        with HistoryStore() as store:
+            _print_import(history.import_scan(store, out, args.network), args.json)
 
     else:
         parser.print_help()
