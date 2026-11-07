@@ -28,7 +28,7 @@ Expected score for this host: 100 - (20 + 10 + 10 + 20 + 10 + 20) = 10.
 ## Scan (from another laptop on the hotspot, as admin)
 
 ```
-nmap -sS -sU -sV --script http-title -p T:21,1883,2323,6379,8080,U:53,123,161,1900,5353 --max-rate 100 -oX tests/fixtures/lab/lab_before.xml <LAB_IP>
+nmap -sT -sU -sV --script http-title -p T:21,1883,2323,6379,8080,U:53,123,161,1900,5353 --max-rate 100 -oX tests/fixtures/lab/lab_before.xml <LAB_IP>
 ```
 
 ## Before/after

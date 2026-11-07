@@ -1,42 +1,60 @@
 import os
 import re
 from defusedxml.ElementTree import parse
-from models import Port, Host, Finding
+from netchecks.models import Port, Host, Finding
+
+def version_tuple(version):
+    """Leading numeric part of a version string as a tuple of ints.
+
+    "7.4p1 Debian" -> (7, 4), "6.6.1p1" -> (6, 6, 1), "2.2.X" -> (2, 2), "" -> None.
+    Compared as tuples so 7.10 > 7.4 (float() would say 7.1 < 7.4).
+    """
+    m = re.match(r"\s*(\d+(?:\.\d+)*)", version or "")
+    if not m:
+        return None
+    return tuple(int(x) for x in m.group(1).split("."))
+
 
 def check_outdated(product, version):
-    """Checks version against the official outdated list."""
-    if not product or not version:
+    """Checks version against the official outdated list.
+
+    vsftpd 2.3.4; OpenSSH < 7.4; Apache httpd 2.2.x or older;
+    Microsoft IIS 7.5 or older; Samba 3.x or older.
+    """
+    v = version_tuple(version)
+    if not product or v is None:
         return False
-    p, v = product.lower(), version.lower()
-    
-    if "vsftpd" in p and "2.3.4" in v:
-        return True
+    p = product.lower()
+
+    if "vsftpd" in p:
+        return v == (2, 3, 4)
     if "openssh" in p:
-        m = re.search(r'(\d+\.\d+)', v)
-        if m and float(m.group(1)) < 7.4:
-            return True
-    if "apache httpd" in p or "apache" in p:
-        if v.startswith("2.2") or v.startswith("2.1") or v.startswith("2.0") or v.startswith("1."):
-            return True
-    if "iis" in p or "microsoft iis" in p:
-        m = re.search(r'(\d+\.\d+)', v)
-        if m and float(m.group(1)) <= 7.5:
-            return True
-    if "samba" in p and v.startswith("3."):
-        return True
+        return v < (7, 4)
+    if "apache httpd" in p:          # not Tomcat, ActiveMQ, ... (product "Apache httpd")
+        return v[:2] <= (2, 2)
+    if "iis" in p:
+        return v[:2] <= (7, 5)
+    if "samba" in p:
+        return v[0] <= 3
     return False
 
+
 def parse_scan_file(file_path):
-    filename = os.path.basename(file_path)
-    
+    """Never raises: anything wrong with the file gives {"error": "ERROR"},
+    so one bad file cannot stop the export of the others."""
     try:
-        tree = parse(file_path)
-        root = tree.getroot()
-        if root is None:
-            return {"error": "ERROR"}
+        return _parse_scan_file(file_path)
     except Exception:
         return {"error": "ERROR"}
-        
+
+
+def _parse_scan_file(file_path):
+    filename = os.path.basename(file_path)
+
+    root = parse(file_path).getroot()
+    if root is None or root.tag != "nmaprun":
+        return {"error": "ERROR"}     # valid XML but not an nmap scan
+
     hosts = []
     
     # PHASE 1: Data Extraction into Models

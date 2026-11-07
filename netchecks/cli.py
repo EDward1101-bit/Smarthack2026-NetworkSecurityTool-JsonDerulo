@@ -2,85 +2,90 @@ import os
 import csv
 import argparse
 import ipaddress
-from typing import Dict, List, Any
-from parser import parse_scan_file
-from models import Finding
+import sys
 
-def is_ip_allowed(target_cidr, allowlist):
+if __package__ in (None, ""):
+    # Run as a script (python netchecks/cli.py): make the repo root importable.
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from netchecks.parser import parse_scan_file
+from netchecks.scanner import ScanError, run_scan
+
+
+def _ip_key(ip):
+    """Sort IPs numerically (192.168.1.9 before 192.168.1.10); odd values last."""
     try:
-        target_net = ipaddress.IPv4Network(target_cidr, strict=False)
-        if target_net.is_global:
-            print("ERROR: Public IP ranges are strictly forbidden.")
-            return False
-            
-        for allowed in allowlist:
-            allowed_net = ipaddress.IPv4Network(allowed, strict=False)
-            if target_net.subnet_of(allowed_net):
-                return True
-                
-        print(f"ERROR: Target {target_cidr} is outside the explicit allowlist.")
-        return False
+        return (0, int(ipaddress.ip_address(ip)))
     except ValueError:
-        print("ERROR: Invalid IP range format.")
-        return False
+        return (1, ip)
 
-def export_folder(folder_path):
-    findings_data = []
+
+def finding_sort_key(f):
+    # file, IP numerically, port (empty port = UNKNOWN_DEVICE first), code
+    return (f.file, _ip_key(f.ip), -1 if f.port is None else f.port, f.code)
+
+
+def export_folder(folder_path, out_dir="."):
+    findings = []
     scores_data = []
-    
-    for filename in os.listdir(folder_path):
-        if not filename.endswith(".xml"):
-            continue
-            
-        file_path = os.path.join(folder_path, filename)
-        result = parse_scan_file(file_path)
-        
+
+    xml_files = sorted(n for n in os.listdir(folder_path) if n.lower().endswith(".xml"))
+    for filename in xml_files:
+        result = parse_scan_file(os.path.join(folder_path, filename))
+
         if "error" in result:
             scores_data.append([filename, "ERROR"])
             continue
-            
-        findings: List[Finding] = result.get("findings", []) # type: ignore
-        scores_data.append([filename, result.get("score")])
-        
-        for f in findings:
-            # Handles the UNKNOWN_DEVICE requirement where port is None
-            port_str = str(f.port) if f.port is not None else ""
-            findings_data.append([
-                f.file, f.ip, port_str, f.code, f.severity
-            ])
-            
-    with open("findings.csv", "w", newline="") as f_csv:
-        writer = csv.writer(f_csv)
+
+        scores_data.append([filename, result["score"]])
+        findings.extend(result["findings"])
+
+    findings.sort(key=finding_sort_key)
+
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "findings.csv"), "w", newline="") as f_csv:
+        writer = csv.writer(f_csv, lineterminator="\n")
         writer.writerow(["file", "ip", "port", "finding_code", "severity"])
-        writer.writerows(findings_data)
-        
-    with open("scores.csv", "w", newline="") as s_csv:
-        writer = csv.writer(s_csv)
+        for f in findings:
+            # UNKNOWN_DEVICE has no port -> empty column
+            writer.writerow([f.file, f.ip, "" if f.port is None else f.port, f.code, f.severity])
+
+    with open(os.path.join(out_dir, "scores.csv"), "w", newline="") as s_csv:
+        writer = csv.writer(s_csv, lineterminator="\n")
         writer.writerow(["file", "network_score"])
         writer.writerows(scores_data)
-        
+
     print(f"Exported findings.csv and scores.csv for {len(scores_data)} files.")
+
 
 def main():
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
     parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
-    parser.add_argument("--scan", help="Subnet to scan live (e.g., 10.194.74.0/24)")
+    parser.add_argument("--out-dir", default=".", help="Where to write findings.csv / scores.csv")
+    parser.add_argument("--scan", nargs="?", const="", metavar="TARGET",
+                        help="Live scan. TARGET = IP or subnet inside the connected network "
+                             "(omit for the whole connected subnet, max /24)")
+    parser.add_argument("--scan-out", default="scan.xml", help="XML file for --scan")
     parser.add_argument("--confirm", action="store_true", help="Mandatory flag for live scans")
-    
+
     args = parser.parse_args()
-    
+
     if args.export:
-        export_folder(args.export)
-        
-    elif args.scan:
-        if not args.confirm:
-            print("ERROR: Live scans require the --confirm flag.")
-            return
-            
-        allowlist = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] 
-        
-        if is_ip_allowed(args.scan, allowlist):
-            print(f"Starting safe local scan on {args.scan}...")
-        
+        export_folder(args.export, args.out_dir)
+
+    elif args.scan is not None:
+        try:
+            out = run_scan(args.scan or None, args.scan_out, args.confirm)
+        except ScanError as e:
+            sys.exit(f"ERROR: {e}")
+        result = parse_scan_file(out)
+        if "error" in result:
+            sys.exit("ERROR: nmap output could not be parsed.")
+        print(f"{len(result['findings'])} findings, network score {result['score']}")
+
+    else:
+        parser.print_help()
+
+
 if __name__ == "__main__":
     main()
