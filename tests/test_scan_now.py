@@ -133,6 +133,11 @@ class ScanApiTest(unittest.TestCase):
         history = self.client.get("/api/history").json()
         self.assertEqual(len(history["scans"]), 1)
 
+        # "Delete my history" also forgets the finished scan, so a reload does not show it again.
+        self.client.delete("/api/history")
+        self.assertEqual(self.client.get("/api/scan/status").json(), {"state": "idle"})
+        self.assertIsNone(self.client.get("/api/scan/info").json()["job"].get("result"))
+
     def test_one_scan_at_a_time_and_cancel(self):
         started = threading.Event()
 

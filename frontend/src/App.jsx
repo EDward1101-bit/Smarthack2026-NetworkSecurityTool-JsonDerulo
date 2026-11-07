@@ -136,6 +136,19 @@ export default function App() {
     refreshHistory();
   }
 
+  // "Delete my history" (NFR-02): forget every check on screen too, not only the saved ones,
+  // so the speedometer, the checked files list and the fix ticks start from zero.
+  function forgetChecks() {
+    setResults([]);
+    setCurrentFile(null);
+    setFixProgress({});
+    setConversation([]);
+    fixFirstShown.clear();
+    setStep((now) => (NEEDS_SCAN.includes(now) ? "check" : now));
+    refreshHistory();
+    scanJob.refresh();
+  }
+
   function showFile(fileName, toStep = "results") {
     setCurrentFile(fileName);
     setStep(toStep);
@@ -216,7 +229,7 @@ export default function App() {
     t, lang, scan, ordered, results, explanations, network, localIp, history, historyError, refreshHistory,
     scanJob, step, goStep, addResults, showFile, openFix, fixIndex, setFixIndex, progress, setStatus, toggleTick,
     plannedScore, openDevice, setOpenDevice, showDevice, ask, asking, conversation, assistantInfo, fixFirstShown,
-    openAsk: () => setAskOpen(true), openScan, openPrivacy: () => setPrivacyOpen(true),
+    openAsk: () => setAskOpen(true), openScan, forgetChecks, openPrivacy: () => setPrivacyOpen(true),
   };
 
   return (

@@ -16,7 +16,7 @@ export default function PrivacyDialog({ open, onClose }) {
 }
 
 function PrivacyContent({ onClose }) {
-  const { t, refreshHistory } = useApp();
+  const { t, forgetChecks } = useApp();
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState(null); // { ok, text }
 
@@ -24,7 +24,7 @@ function PrivacyContent({ onClose }) {
     try {
       const result = await deleteHistory();
       setMessage({ ok: true, text: result.deleted ? t.deleteDone : t.deleteNotReady });
-      refreshHistory();
+      forgetChecks();
     } catch {
       setMessage({ ok: false, text: t.serverError });
     }
