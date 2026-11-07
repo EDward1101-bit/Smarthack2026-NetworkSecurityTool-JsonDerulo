@@ -30,16 +30,14 @@
                     "Open the device's settings page or app.",
                     "Look for 'Remote Management' or 'Administration'.",
                     "Turn off 'Telnet'.",
-                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet)."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide pagina de setări sau aplicația dispozitivului.",
                     "Caută 'Remote Management' (Administrare de la distanță) sau 'Administration' (Administrare).",
                     "Oprește 'Telnet'.",
-                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet)."
                 ]
             },
             "macos": {
@@ -48,16 +46,14 @@
                     "Open the device's settings page or app.",
                     "Look for 'Remote Management' or 'Administration'.",
                     "Turn off 'Telnet'.",
-                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet)."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide pagina de setări sau aplicația dispozitivului.",
                     "Caută 'Remote Management' (Administrare de la distanță) sau 'Administration' (Administrare).",
                     "Oprește 'Telnet'.",
-                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet)."
                 ]
             },
             "linux": {
@@ -66,22 +62,20 @@
                     "Open the device's settings page or app.",
                     "Look for 'Remote Management' or 'Administration'.",
                     "Turn off 'Telnet'.",
-                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet)."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide pagina de setări sau aplicația dispozitivului.",
                     "Caută 'Remote Management' (Administrare de la distanță) sau 'Administration' (Administrare).",
                     "Oprește 'Telnet'.",
-                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet)."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -91,16 +85,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -109,16 +101,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -127,18 +117,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "RDP_EXPOSED": {
@@ -172,16 +165,14 @@
                     "On your Windows computer, open Settings.",
                     "Click 'System', then 'Remote Desktop'.",
                     "Turn the switch to 'Off'.",
-                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer)."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Pe calculatorul cu Windows, deschide Setări.",
                     "Dă click pe 'Sistem', apoi pe 'Remote Desktop' (Desktop la distanță).",
                     "Pune comutatorul pe 'Off' (Oprit).",
-                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău)."
                 ]
             },
             "macos": {
@@ -190,16 +181,14 @@
                     "On your Windows computer, open Settings.",
                     "Click 'System', then 'Remote Desktop'.",
                     "Turn the switch to 'Off'.",
-                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer)."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Pe calculatorul cu Windows, deschide Setări.",
                     "Dă click pe 'Sistem', apoi pe 'Remote Desktop' (Desktop la distanță).",
                     "Pune comutatorul pe 'Off' (Oprit).",
-                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău)."
                 ]
             },
             "linux": {
@@ -208,22 +197,20 @@
                     "On your Windows computer, open Settings.",
                     "Click 'System', then 'Remote Desktop'.",
                     "Turn the switch to 'Off'.",
-                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer)."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Pe calculatorul cu Windows, deschide Setări.",
                     "Dă click pe 'Sistem', apoi pe 'Remote Desktop' (Desktop la distanță).",
                     "Pune comutatorul pe 'Off' (Oprit).",
-                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău)."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -233,16 +220,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -251,16 +236,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -269,18 +252,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "VNC_EXPOSED": {
@@ -311,15 +297,13 @@
                     "On Windows, open Start, type the address in a web browser, and open the device settings page. If the affected service runs on this Windows computer, open PowerShell as Administrator instead.",
                     "Find the screen sharing app on your computer (like VNC Server or Screen Sharing on Mac).",
                     "Turn off screen sharing if you are not using it.",
-                    "If you must use it, go to its settings and set a very long, new password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you must use it, go to its settings and set a very long, new password."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Găsește aplicația de partajare a ecranului pe calculatorul tău (cum ar fi VNC Server sau Screen Sharing pe Mac).",
                     "Oprește partajarea ecranului dacă nu o folosești.",
-                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă."
                 ]
             },
             "macos": {
@@ -327,15 +311,13 @@
                     "On macOS, open Safari or another browser, type the device address, and open its settings page. If the affected service runs on this Mac, open Terminal instead.",
                     "Find the screen sharing app on your computer (like VNC Server or Screen Sharing on Mac).",
                     "Turn off screen sharing if you are not using it.",
-                    "If you must use it, go to its settings and set a very long, new password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you must use it, go to its settings and set a very long, new password."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Găsește aplicația de partajare a ecranului pe calculatorul tău (cum ar fi VNC Server sau Screen Sharing pe Mac).",
                     "Oprește partajarea ecranului dacă nu o folosești.",
-                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă."
                 ]
             },
             "linux": {
@@ -343,21 +325,19 @@
                     "On Linux, open Firefox or another browser, type the device address, and open its settings page. If the affected service runs on this computer, open Terminal instead.",
                     "Find the screen sharing app on your computer (like VNC Server or Screen Sharing on Mac).",
                     "Turn off screen sharing if you are not using it.",
-                    "If you must use it, go to its settings and set a very long, new password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you must use it, go to its settings and set a very long, new password."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Găsește aplicația de partajare a ecranului pe calculatorul tău (cum ar fi VNC Server sau Screen Sharing pe Mac).",
                     "Oprește partajarea ecranului dacă nu o folosești.",
-                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă trebuie să o folosești, mergi la setările ei și pune o parolă nouă, foarte lungă."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -367,16 +347,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -385,16 +363,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -403,18 +379,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "DB_EXPOSED": {
@@ -448,16 +427,14 @@
                     "Find the database program on this device (the scan shows its name, for example Redis or MySQL).",
                     "If nobody uses it any more, stop it or uninstall it.",
                     "If it is needed, ask the person who installed it to make it answer only to the same computer, not to the whole network.",
-                    "Make sure the database asks for a strong password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Make sure the database asks for a strong password."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Găsește programul de bază de date de pe acest dispozitiv (scanarea îi arată numele, de exemplu Redis sau MySQL).",
                     "Dacă nu îl mai folosește nimeni, oprește-l sau dezinstalează-l.",
                     "Dacă e nevoie de el, roagă persoana care l-a instalat să-l facă să răspundă doar aceluiași calculator, nu întregii rețele.",
-                    "Asigură-te că baza de date cere o parolă puternică.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Asigură-te că baza de date cere o parolă puternică."
                 ]
             },
             "macos": {
@@ -466,16 +443,14 @@
                     "Find the database program on this device (the scan shows its name, for example Redis or MySQL).",
                     "If nobody uses it any more, stop it or uninstall it.",
                     "If it is needed, ask the person who installed it to make it answer only to the same computer, not to the whole network.",
-                    "Make sure the database asks for a strong password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Make sure the database asks for a strong password."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Găsește programul de bază de date de pe acest dispozitiv (scanarea îi arată numele, de exemplu Redis sau MySQL).",
                     "Dacă nu îl mai folosește nimeni, oprește-l sau dezinstalează-l.",
                     "Dacă e nevoie de el, roagă persoana care l-a instalat să-l facă să răspundă doar aceluiași calculator, nu întregii rețele.",
-                    "Asigură-te că baza de date cere o parolă puternică.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Asigură-te că baza de date cere o parolă puternică."
                 ]
             },
             "linux": {
@@ -484,22 +459,20 @@
                     "Find the database program on this device (the scan shows its name, for example Redis or MySQL).",
                     "If nobody uses it any more, stop it or uninstall it.",
                     "If it is needed, ask the person who installed it to make it answer only to the same computer, not to the whole network.",
-                    "Make sure the database asks for a strong password.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Make sure the database asks for a strong password."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Găsește programul de bază de date de pe acest dispozitiv (scanarea îi arată numele, de exemplu Redis sau MySQL).",
                     "Dacă nu îl mai folosește nimeni, oprește-l sau dezinstalează-l.",
                     "Dacă e nevoie de el, roagă persoana care l-a instalat să-l facă să răspundă doar aceluiași calculator, nu întregii rețele.",
-                    "Asigură-te că baza de date cere o parolă puternică.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Asigură-te că baza de date cere o parolă puternică."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -509,16 +482,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -527,16 +498,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -545,18 +514,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "CAMERA_STREAM_EXPOSED": {
@@ -590,16 +562,14 @@
                     "Open the app on your phone that controls the camera.",
                     "Go to the camera's security or network settings.",
                     "Turn off 'RTSP' or 'Local stream' (the setting that lets other devices on your Wi-Fi watch the video), if you only watch it in the app.",
-                    "Change the camera's password to a long, new one.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Change the camera's password to a long, new one."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide aplicația de pe telefon care controlează camera.",
                     "Mergi la setările de securitate sau de rețea ale camerei.",
                     "Oprește 'RTSP' sau 'Local stream' (setarea care lasă alte dispozitive din Wi-Fi să vadă imaginea), dacă te uiți doar din aplicație.",
-                    "Schimbă parola camerei cu una nouă și lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Schimbă parola camerei cu una nouă și lungă."
                 ]
             },
             "macos": {
@@ -608,16 +578,14 @@
                     "Open the app on your phone that controls the camera.",
                     "Go to the camera's security or network settings.",
                     "Turn off 'RTSP' or 'Local stream' (the setting that lets other devices on your Wi-Fi watch the video), if you only watch it in the app.",
-                    "Change the camera's password to a long, new one.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Change the camera's password to a long, new one."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide aplicația de pe telefon care controlează camera.",
                     "Mergi la setările de securitate sau de rețea ale camerei.",
                     "Oprește 'RTSP' sau 'Local stream' (setarea care lasă alte dispozitive din Wi-Fi să vadă imaginea), dacă te uiți doar din aplicație.",
-                    "Schimbă parola camerei cu una nouă și lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Schimbă parola camerei cu una nouă și lungă."
                 ]
             },
             "linux": {
@@ -626,22 +594,20 @@
                     "Open the app on your phone that controls the camera.",
                     "Go to the camera's security or network settings.",
                     "Turn off 'RTSP' or 'Local stream' (the setting that lets other devices on your Wi-Fi watch the video), if you only watch it in the app.",
-                    "Change the camera's password to a long, new one.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Change the camera's password to a long, new one."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide aplicația de pe telefon care controlează camera.",
                     "Mergi la setările de securitate sau de rețea ale camerei.",
                     "Oprește 'RTSP' sau 'Local stream' (setarea care lasă alte dispozitive din Wi-Fi să vadă imaginea), dacă te uiți doar din aplicație.",
-                    "Schimbă parola camerei cu una nouă și lungă.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Schimbă parola camerei cu una nouă și lungă."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -651,16 +617,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -669,16 +633,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -687,18 +649,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "OUTDATED_SERVICE": {
@@ -732,16 +697,14 @@
                     "See which device has the old program in the scan details.",
                     "Open that device's settings and look for 'Update' or 'Firmware' (the device's own software).",
                     "Install the newest update.",
-                    "If the device cannot be updated any more, unplug it from the network.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If the device cannot be updated any more, unplug it from the network."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Vezi în detaliile scanării ce dispozitiv are programul vechi.",
                     "Deschide setările acelui dispozitiv și caută 'Update' (Actualizare) sau 'Firmware' (programul propriu al dispozitivului).",
                     "Instalează cea mai nouă actualizare.",
-                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea."
                 ]
             },
             "macos": {
@@ -750,16 +713,14 @@
                     "See which device has the old program in the scan details.",
                     "Open that device's settings and look for 'Update' or 'Firmware' (the device's own software).",
                     "Install the newest update.",
-                    "If the device cannot be updated any more, unplug it from the network.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If the device cannot be updated any more, unplug it from the network."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Vezi în detaliile scanării ce dispozitiv are programul vechi.",
                     "Deschide setările acelui dispozitiv și caută 'Update' (Actualizare) sau 'Firmware' (programul propriu al dispozitivului).",
                     "Instalează cea mai nouă actualizare.",
-                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea."
                 ]
             },
             "linux": {
@@ -768,22 +729,20 @@
                     "See which device has the old program in the scan details.",
                     "Open that device's settings and look for 'Update' or 'Firmware' (the device's own software).",
                     "Install the newest update.",
-                    "If the device cannot be updated any more, unplug it from the network.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If the device cannot be updated any more, unplug it from the network."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Vezi în detaliile scanării ce dispozitiv are programul vechi.",
                     "Deschide setările acelui dispozitiv și caută 'Update' (Actualizare) sau 'Firmware' (programul propriu al dispozitivului).",
                     "Instalează cea mai nouă actualizare.",
-                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -793,16 +752,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -811,16 +768,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -829,18 +784,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "FTP_CLEARTEXT": {
@@ -874,16 +832,14 @@
                     "Open the settings of your router or storage drive.",
                     "Find the 'File Sharing' or 'FTP' section.",
                     "Turn off 'FTP'.",
-                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP)."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide setările routerului sau ale unității de stocare.",
                     "Găsește secțiunea 'File Sharing' (Partajare fișiere) sau 'FTP'.",
                     "Oprește 'FTP'.",
-                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP)."
                 ]
             },
             "macos": {
@@ -892,16 +848,14 @@
                     "Open the settings of your router or storage drive.",
                     "Find the 'File Sharing' or 'FTP' section.",
                     "Turn off 'FTP'.",
-                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP)."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide setările routerului sau ale unității de stocare.",
                     "Găsește secțiunea 'File Sharing' (Partajare fișiere) sau 'FTP'.",
                     "Oprește 'FTP'.",
-                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP)."
                 ]
             },
             "linux": {
@@ -910,22 +864,20 @@
                     "Open the settings of your router or storage drive.",
                     "Find the 'File Sharing' or 'FTP' section.",
                     "Turn off 'FTP'.",
-                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP).",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP)."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide setările routerului sau ale unității de stocare.",
                     "Găsește secțiunea 'File Sharing' (Partajare fișiere) sau 'FTP'.",
                     "Oprește 'FTP'.",
-                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP).",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP)."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -935,16 +887,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -953,16 +903,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -971,18 +919,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "HTTP_ADMIN_CLEARTEXT": {
@@ -1016,16 +967,14 @@
                     "Open the device's settings page.",
                     "Look for 'Administration' or 'Security'.",
                     "Turn on 'HTTPS' or 'Secure web access' (this adds the padlock in the browser).",
-                    "From now on, open the settings only with the link that starts with https://.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "From now on, open the settings only with the link that starts with https://."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Administration' (Administrare) sau 'Security' (Securitate).",
                     "Pornește 'HTTPS' sau 'Secure web access' (Acces web sigur), care adaugă lacătul din browser.",
-                    "De acum, deschide setările doar cu linkul care începe cu https://.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "De acum, deschide setările doar cu linkul care începe cu https://."
                 ]
             },
             "macos": {
@@ -1034,16 +983,14 @@
                     "Open the device's settings page.",
                     "Look for 'Administration' or 'Security'.",
                     "Turn on 'HTTPS' or 'Secure web access' (this adds the padlock in the browser).",
-                    "From now on, open the settings only with the link that starts with https://.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "From now on, open the settings only with the link that starts with https://."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Administration' (Administrare) sau 'Security' (Securitate).",
                     "Pornește 'HTTPS' sau 'Secure web access' (Acces web sigur), care adaugă lacătul din browser.",
-                    "De acum, deschide setările doar cu linkul care începe cu https://.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "De acum, deschide setările doar cu linkul care începe cu https://."
                 ]
             },
             "linux": {
@@ -1052,22 +999,20 @@
                     "Open the device's settings page.",
                     "Look for 'Administration' or 'Security'.",
                     "Turn on 'HTTPS' or 'Secure web access' (this adds the padlock in the browser).",
-                    "From now on, open the settings only with the link that starts with https://.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "From now on, open the settings only with the link that starts with https://."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Administration' (Administrare) sau 'Security' (Securitate).",
                     "Pornește 'HTTPS' sau 'Secure web access' (Acces web sigur), care adaugă lacătul din browser.",
-                    "De acum, deschide setările doar cu linkul care începe cu https://.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "De acum, deschide setările doar cu linkul care începe cu https://."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1077,16 +1022,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1095,16 +1038,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1113,18 +1054,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "SMB_EXPOSED": {
@@ -1155,15 +1099,13 @@
                     "On Windows, open Start, type the address in a web browser, and open the device settings page. If the affected service runs on this Windows computer, open PowerShell as Administrator instead.",
                     "On Windows, go to 'Settings' then 'Network & Internet'.",
                     "Change your network profile from 'Private' to 'Public'.",
-                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Pe Windows, mergi la 'Setări', apoi 'Rețea și internet'.",
                     "Schimbă profilul rețelei tale din 'Privat' în 'Public'.",
-                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'."
                 ]
             },
             "macos": {
@@ -1171,15 +1113,13 @@
                     "On macOS, open Safari or another browser, type the device address, and open its settings page. If the affected service runs on this Mac, open Terminal instead.",
                     "On Windows, go to 'Settings' then 'Network & Internet'.",
                     "Change your network profile from 'Private' to 'Public'.",
-                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Pe Windows, mergi la 'Setări', apoi 'Rețea și internet'.",
                     "Schimbă profilul rețelei tale din 'Privat' în 'Public'.",
-                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'."
                 ]
             },
             "linux": {
@@ -1187,21 +1127,19 @@
                     "On Linux, open Firefox or another browser, type the device address, and open its settings page. If the affected service runs on this computer, open Terminal instead.",
                     "On Windows, go to 'Settings' then 'Network & Internet'.",
                     "Change your network profile from 'Private' to 'Public'.",
-                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need file sharing, go to 'Advanced sharing settings' and turn on 'Password protected sharing'."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Pe Windows, mergi la 'Setări', apoi 'Rețea și internet'.",
                     "Schimbă profilul rețelei tale din 'Privat' în 'Public'.",
-                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de partajarea fișierelor, mergi la 'Setări avansate de partajare' și pornește 'Partajare protejată prin parolă'."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1211,16 +1149,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1229,16 +1165,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1247,18 +1181,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "MQTT_EXPOSED": {
@@ -1292,16 +1229,14 @@
                     "Open the settings of your smart home hub (for example Home Assistant or Mosquitto).",
                     "Go to the users or security settings.",
                     "Turn off 'anonymous access' (letting anyone connect without a password).",
-                    "Create a username and a strong password for your devices to use.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Create a username and a strong password for your devices to use."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide setările hub-ului casei inteligente (de exemplu Home Assistant sau Mosquitto).",
                     "Mergi la setările de utilizatori sau de securitate.",
                     "Oprește 'anonymous access' (accesul oricui, fără parolă).",
-                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele."
                 ]
             },
             "macos": {
@@ -1310,16 +1245,14 @@
                     "Open the settings of your smart home hub (for example Home Assistant or Mosquitto).",
                     "Go to the users or security settings.",
                     "Turn off 'anonymous access' (letting anyone connect without a password).",
-                    "Create a username and a strong password for your devices to use.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Create a username and a strong password for your devices to use."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide setările hub-ului casei inteligente (de exemplu Home Assistant sau Mosquitto).",
                     "Mergi la setările de utilizatori sau de securitate.",
                     "Oprește 'anonymous access' (accesul oricui, fără parolă).",
-                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele."
                 ]
             },
             "linux": {
@@ -1328,22 +1261,20 @@
                     "Open the settings of your smart home hub (for example Home Assistant or Mosquitto).",
                     "Go to the users or security settings.",
                     "Turn off 'anonymous access' (letting anyone connect without a password).",
-                    "Create a username and a strong password for your devices to use.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Create a username and a strong password for your devices to use."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide setările hub-ului casei inteligente (de exemplu Home Assistant sau Mosquitto).",
                     "Mergi la setările de utilizatori sau de securitate.",
                     "Oprește 'anonymous access' (accesul oricui, fără parolă).",
-                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1353,16 +1284,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1371,16 +1300,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1389,18 +1316,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "UPNP_EXPOSED": {
@@ -1434,16 +1364,14 @@
                     "Open your internet router's settings page.",
                     "Look for 'Advanced settings'.",
                     "Find the setting called 'UPnP'.",
-                    "Turn 'UPnP' off.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Turn 'UPnP' off."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide pagina de setări a routerului de internet.",
                     "Caută 'Advanced settings' (Setări avansate).",
                     "Găsește setarea numită 'UPnP'.",
-                    "Oprește 'UPnP'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Oprește 'UPnP'."
                 ]
             },
             "macos": {
@@ -1452,16 +1380,14 @@
                     "Open your internet router's settings page.",
                     "Look for 'Advanced settings'.",
                     "Find the setting called 'UPnP'.",
-                    "Turn 'UPnP' off.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Turn 'UPnP' off."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide pagina de setări a routerului de internet.",
                     "Caută 'Advanced settings' (Setări avansate).",
                     "Găsește setarea numită 'UPnP'.",
-                    "Oprește 'UPnP'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Oprește 'UPnP'."
                 ]
             },
             "linux": {
@@ -1470,22 +1396,20 @@
                     "Open your internet router's settings page.",
                     "Look for 'Advanced settings'.",
                     "Find the setting called 'UPnP'.",
-                    "Turn 'UPnP' off.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Turn 'UPnP' off."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide pagina de setări a routerului de internet.",
                     "Caută 'Advanced settings' (Setări avansate).",
                     "Găsește setarea numită 'UPnP'.",
-                    "Oprește 'UPnP'.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Oprește 'UPnP'."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1495,16 +1419,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1513,16 +1435,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1531,18 +1451,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "SNMP_EXPOSED": {
@@ -1576,16 +1499,14 @@
                     "Open the device's settings page.",
                     "Look for 'Network management' or 'SNMP'.",
                     "Turn off 'SNMP'.",
-                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Network management' (Administrarea rețelei) sau 'SNMP'.",
                     "Oprește 'SNMP'.",
-                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung."
                 ]
             },
             "macos": {
@@ -1594,16 +1515,14 @@
                     "Open the device's settings page.",
                     "Look for 'Network management' or 'SNMP'.",
                     "Turn off 'SNMP'.",
-                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Network management' (Administrarea rețelei) sau 'SNMP'.",
                     "Oprește 'SNMP'.",
-                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung."
                 ]
             },
             "linux": {
@@ -1612,22 +1531,20 @@
                     "Open the device's settings page.",
                     "Look for 'Network management' or 'SNMP'.",
                     "Turn off 'SNMP'.",
-                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide pagina de setări a dispozitivului.",
                     "Caută 'Network management' (Administrarea rețelei) sau 'SNMP'.",
                     "Oprește 'SNMP'.",
-                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1637,16 +1554,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1655,16 +1570,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1673,18 +1586,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "PRINTER_RAW_EXPOSED": {
@@ -1718,16 +1634,14 @@
                     "Open the printer's settings menu or its settings page.",
                     "Look for the network or security settings.",
                     "Turn off 'Port 9100' or 'Raw printing' (an old way to print that does not check who is printing).",
-                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Deschide meniul de setări al imprimantei sau pagina ei de setări.",
                     "Caută setările de rețea sau de securitate.",
                     "Oprește 'Port 9100' sau 'Raw printing' (o metodă veche de tipărire care nu verifică cine tipărește).",
-                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint').",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint')."
                 ]
             },
             "macos": {
@@ -1736,16 +1650,14 @@
                     "Open the printer's settings menu or its settings page.",
                     "Look for the network or security settings.",
                     "Turn off 'Port 9100' or 'Raw printing' (an old way to print that does not check who is printing).",
-                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Deschide meniul de setări al imprimantei sau pagina ei de setări.",
                     "Caută setările de rețea sau de securitate.",
                     "Oprește 'Port 9100' sau 'Raw printing' (o metodă veche de tipărire care nu verifică cine tipărește).",
-                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint').",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint')."
                 ]
             },
             "linux": {
@@ -1754,22 +1666,20 @@
                     "Open the printer's settings menu or its settings page.",
                     "Look for the network or security settings.",
                     "Turn off 'Port 9100' or 'Raw printing' (an old way to print that does not check who is printing).",
-                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Deschide meniul de setări al imprimantei sau pagina ei de setări.",
                     "Caută setările de rețea sau de securitate.",
                     "Oprește 'Port 9100' sau 'Raw printing' (o metodă veche de tipărire care nu verifică cine tipărește).",
-                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint').",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint')."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1779,16 +1689,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1797,16 +1705,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1815,18 +1721,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "UNKNOWN_DEVICE": {
@@ -1857,15 +1766,13 @@
                     "On Windows, open Start, type the address in a web browser, and open the device settings page. If the affected service runs on this Windows computer, open PowerShell as Administrator instead.",
                     "Note this device's address from the report (the group of numbers shown next to it).",
                     "Look around your home for a device you forgot about, like an old smart bulb or camera.",
-                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Notează adresa acestui dispozitiv din raport (grupul de numere afișat lângă el).",
                     "Uită-te prin casă după un dispozitiv uitat, de exemplu un bec inteligent sau o cameră veche.",
-                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi."
                 ]
             },
             "macos": {
@@ -1873,15 +1780,13 @@
                     "On macOS, open Safari or another browser, type the device address, and open its settings page. If the affected service runs on this Mac, open Terminal instead.",
                     "Note this device's address from the report (the group of numbers shown next to it).",
                     "Look around your home for a device you forgot about, like an old smart bulb or camera.",
-                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Notează adresa acestui dispozitiv din raport (grupul de numere afișat lângă el).",
                     "Uită-te prin casă după un dispozitiv uitat, de exemplu un bec inteligent sau o cameră veche.",
-                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi."
                 ]
             },
             "linux": {
@@ -1889,21 +1794,19 @@
                     "On Linux, open Firefox or another browser, type the device address, and open its settings page. If the affected service runs on this computer, open Terminal instead.",
                     "Note this device's address from the report (the group of numbers shown next to it).",
                     "Look around your home for a device you forgot about, like an old smart bulb or camera.",
-                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not recognise it, open your router's settings and block that device from your Wi-Fi."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Notează adresa acestui dispozitiv din raport (grupul de numere afișat lângă el).",
                     "Uită-te prin casă după un dispozitiv uitat, de exemplu un bec inteligent sau o cameră veche.",
-                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -1913,16 +1816,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -1931,16 +1832,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -1949,18 +1848,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     },
     "SSH_OPEN": {
@@ -1988,48 +1890,42 @@
                 "en": [
                     "On Windows, open Start, type the address in a web browser, and open the device settings page. If the affected service runs on this Windows computer, open PowerShell as Administrator instead.",
                     "No fix is needed if you use this to manage your device.",
-                    "If you do not use it, you can turn off the SSH service in the device settings.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not use it, you can turn off the SSH service in the device settings."
                 ],
                 "ro": [
-                    "Pe Windows, deschide Start, scrie adresa ?ntr-un browser ?i deschide pagina de set?ri a dispozitivului. Dac? serviciul afectat ruleaz? pe acest calculator cu Windows, deschide PowerShell ca Administrator.",
+                    "Pe Windows, deschide Start, scrie adresa într-un browser și deschide pagina de setări a dispozitivului. Dacă serviciul afectat rulează pe acest calculator cu Windows, deschide în schimb PowerShell ca administrator.",
                     "Nu este nevoie de nicio remediere dacă folosești asta pentru a-ți gestiona dispozitivul.",
-                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului."
                 ]
             },
             "macos": {
                 "en": [
                     "On macOS, open Safari or another browser, type the device address, and open its settings page. If the affected service runs on this Mac, open Terminal instead.",
                     "No fix is needed if you use this to manage your device.",
-                    "If you do not use it, you can turn off the SSH service in the device settings.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not use it, you can turn off the SSH service in the device settings."
                 ],
                 "ro": [
-                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest Mac, deschide Terminal.",
+                    "Pe macOS, deschide Safari sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest Mac, deschide în schimb Terminal.",
                     "Nu este nevoie de nicio remediere dacă folosești asta pentru a-ți gestiona dispozitivul.",
-                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului."
                 ]
             },
             "linux": {
                 "en": [
                     "On Linux, open Firefox or another browser, type the device address, and open its settings page. If the affected service runs on this computer, open Terminal instead.",
                     "No fix is needed if you use this to manage your device.",
-                    "If you do not use it, you can turn off the SSH service in the device settings.",
-                    "These steps work for the device settings page. If this is a router, camera, printer, or other appliance, the copied command cannot change its settings; use the device page and the steps above."
+                    "If you do not use it, you can turn off the SSH service in the device settings."
                 ],
                 "ro": [
-                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului ?i deschide pagina lui de set?ri. Dac? serviciul afectat ruleaz? pe acest calculator, deschide Terminal.",
+                    "Pe Linux, deschide Firefox sau alt browser, scrie adresa dispozitivului și deschide pagina lui de setări. Dacă serviciul afectat rulează pe acest calculator, deschide în schimb Terminal.",
                     "Nu este nevoie de nicio remediere dacă folosești asta pentru a-ți gestiona dispozitivul.",
-                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului.",
-                    "Ace?ti pa?i func?ioneaz? pentru pagina de set?ri a dispozitivului. Dac? este un router, o camer?, o imprimant? sau alt dispozitiv, comanda copiat? nu ?i poate schimba set?rile; folose?te pagina dispozitivului ?i pa?ii de mai sus."
+                    "Dacă nu îl folosești, poți opri serviciul SSH din setările dispozitivului."
                 ]
             }
         },
         "commands": {
-            "windows": "1..2 | ForEach-Object { New-NetFirewallRule -DisplayName \"NetCheck block <PORT> (TCP/UDP)\" -Direction Inbound -Action Block -Protocol (if ($_ -eq 1) { \"TCP\" } else { \"UDP\" }) -LocalPort <PORT> -Profile Any }",
-            "macos": "printf 'block in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a netcheck -f -",
+            "windows": "New-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\" -Direction Inbound -Action Block -Protocol TCP -LocalPort <PORT>; New-NetFirewallRule -DisplayName \"NetCheck block <PORT> UDP\" -Direction Inbound -Action Block -Protocol UDP -LocalPort <PORT>",
+            "macos": "printf 'block drop in proto { tcp udp } from any to any port <PORT>\\n' | sudo pfctl -a com.apple/netcheck-<PORT> -f - && sudo pfctl -E",
             "linux": "for protocol in tcp udp; do sudo iptables -I INPUT -p $protocol --dport <PORT> -j DROP; done"
         },
         "commandFixes": {
@@ -2039,16 +1935,14 @@
                     "Right-click Windows PowerShell and choose Run as administrator. Say Yes if Windows asks.",
                     "Copy the command below.",
                     "Click inside the blue PowerShell window, right-click to paste, then press Enter.",
-                    "Wait until the command finishes. Close the window only after you see the result.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes. Close the window only after you see the result."
                 ],
                 "ro": [
-                    "Deschide meniul Start ?i scrie PowerShell.",
-                    "D? click dreapta pe Windows PowerShell ?i alege Run as administrator (Ruleaz? ca administrator). Apas? Yes (Da) dac? Windows ?ntreab?.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra albastr? PowerShell, d? click dreapta pentru lipire, apoi apas? Enter.",
-                    "A?teapt? p?n? c?nd comanda se termin?. ?nchide fereastra doar dup? ce vezi rezultatul.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul Start și scrie PowerShell.",
+                    "Dă click dreapta pe Windows PowerShell și alege Run as administrator (Rulează ca administrator). Apasă Yes (Da) dacă Windows întreabă.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra albastră PowerShell, dă click dreapta pentru lipire, apoi apasă Enter.",
+                    "Așteaptă până când comanda se termină. Închide fereastra doar după ce vezi rezultatul."
                 ]
             },
             "macos": {
@@ -2057,16 +1951,14 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Command + V to paste, then press Return.",
                     "Type your Mac password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide Finder, apas? Applications (Aplica?ii), deschide Utilities (Utilitare), apoi Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Command + V pentru lipire, apoi apas? Return.",
-                    "Scrie parola Mac-ului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide Finder, apasă Applications (Aplicații), deschide Utilities (Utilitare), apoi Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Command + V pentru lipire, apoi apasă Return.",
+                    "Scrie parola Mac-ului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             },
             "linux": {
@@ -2075,18 +1967,21 @@
                     "Copy the command below.",
                     "Click inside the Terminal window, press Ctrl + Shift + V to paste, then press Enter.",
                     "Type your computer password if asked. The password may stay invisible while you type.",
-                    "Wait until the command finishes and the normal prompt comes back.",
-                    "If the scan found a router, camera, printer, or another appliance, this command cannot change that device. Use its own settings page instead."
+                    "Wait until the command finishes and the normal prompt comes back."
                 ],
                 "ro": [
-                    "Deschide meniul de aplica?ii ?i deschide Terminal.",
-                    "Copiaz? comanda de mai jos.",
-                    "D? click ?n fereastra Terminal, apas? Ctrl + Shift + V pentru lipire, apoi apas? Enter.",
-                    "Scrie parola calculatorului dac? ?i se cere. Parola poate s? nu se vad? ?n timp ce scrii.",
-                    "A?teapt? p?n? c?nd comanda se termin? ?i apare din nou linia normal? de comand?.",
-                    "Dac? scanarea a g?sit un router, o camer?, o imprimant? sau alt dispozitiv, aceast? comand? nu poate schimba acel dispozitiv. Folose?te pagina lui de set?ri."
+                    "Deschide meniul de aplicații și deschide Terminal.",
+                    "Copiază comanda de mai jos.",
+                    "Dă click în fereastra Terminal, apasă Ctrl + Shift + V pentru lipire, apoi apasă Enter.",
+                    "Scrie parola calculatorului dacă ți se cere. Parola poate să nu se vadă în timp ce scrii.",
+                    "Așteaptă până când comanda se termină și apare din nou linia normală de comandă."
                 ]
             }
+        },
+        "undoCommands": {
+            "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
+            "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
+            "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
         }
     }
 }

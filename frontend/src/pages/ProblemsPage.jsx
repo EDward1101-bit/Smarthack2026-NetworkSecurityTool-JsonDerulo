@@ -3,7 +3,7 @@ import ProblemCard from "../components/ProblemCard.jsx";
 import { deviceLabel } from "../format.js";
 
 // Every problem in the scan, most serious first, each with its explanation and fix.
-export default function ProblemsPage({ t, lang, scan, explanations, goTo, showDevice }) {
+export default function ProblemsPage({ t, lang, scan, explanations, goTo, showDevice, localIp }) {
   if (!scan) {
     return (
       <>
@@ -32,6 +32,7 @@ export default function ProblemsPage({ t, lang, scan, explanations, goTo, showDe
             t={t}
             lang={lang}
             explanations={explanations}
+            localIp={localIp}
             deviceLabel={device ? deviceLabel(device, t) : f.ip}
             onShowDevice={() => showDevice(f.ip)}
             headingLevel={2}

@@ -5,7 +5,7 @@ import SeverityLabel from "../components/SeverityLabel.jsx";
 import { deviceLabel, deviceTypeLabel, deviceTypeReason, worstSeverity } from "../format.js";
 
 // A table of all devices (most risky first). Clicking "Details" shows one device.
-export default function DevicesPage({ t, lang, scan, explanations, goTo, selectedDevice, setSelectedDevice }) {
+export default function DevicesPage({ t, lang, scan, explanations, goTo, selectedDevice, setSelectedDevice, localIp }) {
   if (!scan) {
     return (
       <>
@@ -23,6 +23,7 @@ export default function DevicesPage({ t, lang, scan, explanations, goTo, selecte
         t={t}
         lang={lang}
         explanations={explanations}
+        localIp={localIp}
         onBack={() => setSelectedDevice(null)}
       />
     );
@@ -81,7 +82,7 @@ export default function DevicesPage({ t, lang, scan, explanations, goTo, selecte
   );
 }
 
-function DeviceDetails({ device, t, lang, explanations, onBack }) {
+function DeviceDetails({ device, t, lang, explanations, localIp, onBack }) {
   return (
     <>
       <button type="button" className="button" onClick={onBack}>
@@ -163,6 +164,7 @@ function DeviceDetails({ device, t, lang, explanations, onBack }) {
             t={t}
             lang={lang}
             explanations={explanations}
+            localIp={localIp}
           />
         ))}
       </Panel>

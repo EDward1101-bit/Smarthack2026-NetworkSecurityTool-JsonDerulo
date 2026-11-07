@@ -6,7 +6,7 @@ import { countBySeverity, deviceLabel, scoreRating } from "../format.js";
 import { reportUrl } from "../api.js";
 
 // The first page: answers "how safe is my network, and what do I fix first?"
-export default function StatusPage({ t, lang, scan, explanations, goTo, showDevice }) {
+export default function StatusPage({ t, lang, scan, explanations, goTo, showDevice, localIp }) {
   if (!scan) {
     return (
       <>
@@ -75,7 +75,13 @@ export default function StatusPage({ t, lang, scan, explanations, goTo, showDevi
             <p>
               {t.fixFirstIntro} <strong>{deviceLabel(fixFirst.device, t)}</strong>
             </p>
-            <ProblemCard finding={fixFirst.finding} t={t} lang={lang} explanations={explanations} />
+            <ProblemCard
+              finding={fixFirst.finding}
+              t={t}
+              lang={lang}
+              explanations={explanations}
+              localIp={localIp}
+            />
             <button type="button" className="button primary" onClick={() => showDevice(fixFirst.device.ip)}>
               {t.seeDevice}
             </button>

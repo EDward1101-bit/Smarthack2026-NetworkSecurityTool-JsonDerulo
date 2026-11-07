@@ -2,40 +2,29 @@ import { useState } from "react";
 import SeverityLabel from "./SeverityLabel.jsx";
 import { PROBLEM_TITLES } from "../text.js";
 
+const SYSTEMS = ["windows", "macos", "linux"];
+
 // One problem: its title, how serious it is, what it means and how to fix it.
 // "finding" is one row from the parser: { ip, port, code, severity, points, evidence }.
-export default function ProblemCard({ finding, t, lang, explanations, deviceLabel, onShowDevice, headingLevel = 3 }) {
+// "localIp" is the IP of the computer running this page (from /api/network), or null.
+export default function ProblemCard({
+  finding, t, lang, explanations, localIp, deviceLabel, onShowDevice, headingLevel = 3,
+}) {
   const Heading = `h${headingLevel}`;
   const SmallHeading = `h${headingLevel + 1}`;
   const text = explanations[finding.code];
   const title = PROBLEM_TITLES[lang][finding.code] || finding.code;
-  const [showCommands, setShowCommands] = useState(false);
-  const [copiedOs, setCopiedOs] = useState(null);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const osOptions = [
-    { key: "windows", label: t.windows },
-    { key: "macos", label: t.macos },
-    { key: "linux", label: t.linux },
-  ];
 
-  function commandFor(os) {
-    const port = finding.port === null
-      ? { windows: "1-65535", macos: "1:65535", linux: "1:65535" }[os]
-      : String(finding.port);
-    return text.commands[os]
-      .replaceAll("<PORT>", port)
-      .replaceAll("<DEVICE_IP>", finding.ip);
-  }
+  // The one-command fix changes the firewall of the computer it runs on, so it is only
+  // offered when the problem is on THIS computer. Never for UNKNOWN_DEVICE: it has no
+  // port, and blocking every port would cut this computer off the network.
+  const canFixHere = Boolean(
+    text && text.commands && text.undoCommands && localIp &&
+    finding.ip === localIp && finding.port !== null && finding.code !== "UNKNOWN_DEVICE"
+  );
 
-  async function copyCommand(os) {
-    try {
-      await navigator.clipboard.writeText(commandFor(os));
-      setCopiedOs(os);
-      setCopyFailed(false);
-    } catch {
-      setCopiedOs(null);
-      setCopyFailed(true);
-    }
+  function fill(template) {
+    return template.replaceAll("<PORT>", String(finding.port)).replaceAll("<DEVICE_IP>", finding.ip);
   }
 
   return (
@@ -76,64 +65,90 @@ export default function ProblemCard({ finding, t, lang, explanations, deviceLabe
           <SmallHeading className="small-heading">{t.whatItMeans}</SmallHeading>
           <p>{text.description[lang]}</p>
 
-          <div className="fix-heading">
-            <SmallHeading className="small-heading">{t.howToFix}</SmallHeading>
-            <button
-              type="button"
-              className="button primary fix-toggle"
-              onClick={() => setShowCommands((visible) => !visible)}
-            >
-              {showCommands ? t.fixItMyself : t.fixItForMe}
-            </button>
-          </div>
-          {showCommands ? (
-            <div className="os-fixes">
-              {osOptions.map((os) => (
-                <details key={os.key} className="os-fix">
-                  <summary>{os.label}</summary>
+          {/* FR-08: the 1-5 plain steps, always visible. */}
+          <SmallHeading className="small-heading">{t.howToFix}</SmallHeading>
+          <ol className="steps">
+            {text.fixes[lang].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+
+          {canFixHere && (
+            <details className="os-fix-group">
+              <summary>{t.fixItForMe}</summary>
+              <p>{t.commandIntro}</p>
+              {SYSTEMS.map((os) => {
+                // The command box goes under the "Copy the command below." step. Its position
+                // differs per system (Windows has an extra "Run as administrator" step first),
+                // so it is found in the English list; both languages have the same steps.
+                const copyStep = text.commandFixes[os].en.findIndex((s) => s.startsWith("Copy the command"));
+                return (
+                  <details key={os} className="os-fix">
+                    <summary>{t[os]}</summary>
+                    <ol className="steps">
+                      {text.commandFixes[os][lang].map((step, i) => (
+                        <li key={step}>
+                          {step}
+                          {i === copyStep && <CommandLine command={fill(text.commands[os])} t={t} />}
+                        </li>
+                      ))}
+                    </ol>
+                    {copyStep === -1 && <CommandLine command={fill(text.commands[os])} t={t} />}
+                    <p className="undo-intro">{t.undoIntro}</p>
+                    <CommandLine command={fill(text.undoCommands[os])} t={t} />
+                  </details>
+                );
+              })}
+            </details>
+          )}
+
+          {text.osFixes && (
+            <details className="os-fix-group">
+              <summary>{t.stepsPerSystem}</summary>
+              {SYSTEMS.map((os) => (
+                <details key={os} className="os-fix">
+                  <summary>{t[os]}</summary>
                   <ol className="steps">
-                    {text.commandFixes[os.key][lang].slice(0, 1).map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                    <li>
-                      {t.copyCommandStep}
-                      <div className="command-step">
-                        <code>{commandFor(os.key)}</code>
-                        <button
-                          type="button"
-                          className="copy-icon"
-                          aria-label={copiedOs === os.key ? t.copied : t.copyCommand}
-                          title={copiedOs === os.key ? t.copied : t.copyCommand}
-                          onClick={() => copyCommand(os.key)}
-                        >
-                          {copiedOs === os.key ? "✓" : "⧉"}
-                        </button>
-                        {copyFailed && <span className="copy-error">{t.copyFailed}</span>}
-                      </div>
-                    </li>
-                    {text.commandFixes[os.key][lang].slice(2).map((step) => (
+                    {text.osFixes[os][lang].map((step) => (
                       <li key={step}>{step}</li>
                     ))}
                   </ol>
                 </details>
               ))}
-            </div>
-          ) : (
-            <div className="os-fixes">
-              {osOptions.map((os) => (
-                <details key={os.key} className="os-fix">
-                  <summary>{os.label}</summary>
-                  <ol className="steps">
-                    {text.osFixes[os.key][lang].map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                </details>
-              ))}
-            </div>
+            </details>
           )}
         </>
       )}
     </article>
+  );
+}
+
+// A command in a box with a copy button.
+function CommandLine({ command, t }) {
+  const [state, setState] = useState(""); // "", "copied" or "failed"
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <div className="command-step">
+      <code>{command}</code>
+      <button
+        type="button"
+        className="copy-icon"
+        aria-label={state === "copied" ? t.copied : t.copyCommand}
+        title={state === "copied" ? t.copied : t.copyCommand}
+        onClick={copy}
+      >
+        {state === "copied" ? "✓" : "⧉"}
+      </button>
+      {state === "failed" && <span className="copy-error">{t.copyFailed}</span>}
+    </div>
   );
 }

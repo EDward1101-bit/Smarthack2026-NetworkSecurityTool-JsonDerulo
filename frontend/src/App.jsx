@@ -102,7 +102,9 @@ export default function App() {
   }
 
   // Props every page gets.
-  const common = { t, lang, scan, explanations, goTo };
+  // localIp: this computer's address, so a problem card knows if a problem is on this computer.
+  const localIp = network && !network.error ? network.ip : null;
+  const common = { t, lang, scan, explanations, goTo, localIp };
 
   return (
     <>

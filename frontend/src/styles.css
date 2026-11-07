@@ -530,6 +530,33 @@ a.button {
   margin-top: 8px;
 }
 
+/* Optional extras under the main fix steps: one-command fix, per-system steps. */
+.os-fix-group {
+  margin-top: 10px;
+}
+
+.os-fix-group > summary {
+  padding: 6px 0;
+  color: var(--teal-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.os-fix-group > p {
+  margin: 4px 0 8px;
+}
+
+.os-fix > .undo-intro,
+.os-fix > .command-step {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.undo-intro {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
 .os-fix {
   margin: 8px 0;
   border: 1px solid var(--border);
