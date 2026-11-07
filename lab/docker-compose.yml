@@ -1,0 +1,60 @@
+# Bind to the hotspot IP only, so nothing is published on any other network:
+#   LAB_IP=172.20.10.3 docker compose up -d      (use your laptop's hotspot IP)
+#
+# Expected findings with everything running (6 catalog types):
+#   6379 DB_EXPOSED · 1883 MQTT_EXPOSED · 8080 HTTP_ADMIN_CLEARTEXT
+#   2323 TELNET_OPEN · 21 FTP_CLEARTEXT + OUTDATED_SERVICE (vsftpd 2.3.4)
+#
+# "After" scan: docker compose stop telnet ftp   -> 3 findings resolved
+
+x-hardening: &hardening
+  restart: "no"
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 128m
+  pids_limit: 64
+
+services:
+  redis:
+    <<: *hardening
+    image: redis:7-alpine
+    ports:
+      - "${LAB_IP:-127.0.0.1}:6379:6379"
+
+  mqtt:
+    <<: *hardening
+    image: eclipse-mosquitto:1.6   # 1.6 allows anonymous clients by default
+    ports:
+      - "${LAB_IP:-127.0.0.1}:1883:1883"
+
+  admin-page:
+    <<: *hardening
+    image: nginx:alpine
+    volumes:
+      - ./nginx/index.html:/usr/share/nginx/html/index.html:ro
+    ports:
+      - "${LAB_IP:-127.0.0.1}:8080:80"
+
+  telnet:
+    <<: *hardening
+    image: python:3.12-alpine
+    command: ["python", "/app/fake_banner.py", "telnet", "2323"]
+    user: "nobody"
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+      - ./fake_banner.py:/app/fake_banner.py:ro
+    ports:
+      - "${LAB_IP:-127.0.0.1}:2323:2323"
+
+  ftp:
+    <<: *hardening
+    image: python:3.12-alpine
+    command: ["python", "/app/fake_banner.py", "ftp", "2121"]
+    user: "nobody"
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+      - ./fake_banner.py:/app/fake_banner.py:ro
+    ports:
+      - "${LAB_IP:-127.0.0.1}:21:2121"
