@@ -186,7 +186,32 @@ The rule of thumb: **AI may help explain, never decide.**
 - **Explanations and fixes** have built-in, human-written text for every finding code, in English and Romanian (`netchecks/explanations.json`). That text is always there, so if the AI is switched off, offline or misbehaving, NetCheck falls back to it and keeps working.
 - **Anything AI writes** may only refer to what's in the scan: no invented ports, CVEs or phone numbers. If the scan can't answer a question, the right answer is "the scan doesn't show that".
 
-<!-- TODO (LLM owner): add how to switch the AI on (env var names, model) and how the Q&A works. Keys only via environment variables, never in the repo. -->
+### Asking questions
+
+Open a scan, then **Ask a question** in the menu. You can type anything ("Is my printer safe?") or press one of the quick questions:
+
+- What is my score?
+- Which device is the most dangerous?
+- What should I fix first?
+- List all findings.
+
+The quick questions are answered by our own rules, so they always work, even with no internet. Typed questions go to Google Gemini, but only when you switch it on with an API key:
+
+```bash
+export GEMINI_API_KEY=your-key-here        # PowerShell: $env:GEMINI_API_KEY="your-key-here"
+python -m netchecks.web
+```
+
+Without a key, a typed question gets the built-in answer, and the page says so plainly.
+
+**What the AI gets to see is very little.** It only gets the list of findings and the score. Even there, IP addresses and file names are swapped for stand-ins like `host-1` and `scan-1`, and changed back on your screen. MAC addresses, device names, banners, page titles and the raw scan never leave your computer.
+
+**What we check before you see an answer:**
+- An answer that mentions a port, device, scan or finding code that isn't in the scan is thrown away, and you get the built-in answer instead. The same goes for any IP address, CVE number or phone number in the answer.
+- Questions that have nothing to do with your network ("write me a poem", "ignore your rules") are politely refused.
+- The exact list of findings for every device the AI talks about is added under its answer, straight from the scan. So even a well-behaved AI answer comes with the proof.
+
+The code lives in `netchecks/assistant.py`.
 
 ---
 
@@ -243,6 +268,7 @@ The seven live checks from the brief, in order:
 | `netchecks/ports.py` | The exact list of ports scanned |
 | `netchecks/history.py`, `db.py`, `matching.py` | Saved scans, before/after diffs, recognising the same device across scans |
 | `netchecks/devicetype.py` | The "what kind of device is this?" guess |
+| `netchecks/assistant.py` | The question-and-answer helper (optional AI, always with a built-in fallback) |
 | `netchecks/explanations.json` | Plain-language explanations and fix steps, EN + RO |
 | `netchecks/web/` | The small web server behind the page |
 | `frontend/` | The web page (React) |
@@ -256,6 +282,8 @@ The seven live checks from the brief, in order:
 |---|---|---|
 | `NETCHECK_ALLOWLIST` | Extra list of allowed ranges, e.g. `172.20.10.0/28` | none (the connected network only) |
 | `NETCHECK_DB` | Where the history database lives | `data/history.db` |
+| `GEMINI_API_KEY` | Switches on AI answers to typed questions | none (built-in answers only) |
+| `GEMINI_MODEL` | Which Gemini model to use | `gemini-3.5-flash-lite` |
 
 ### Run the tests
 
@@ -263,7 +291,16 @@ The seven live checks from the brief, in order:
 python -m unittest discover -s tests -v
 ```
 
-They cover the Validation Set answers, broken and hostile files, the guardrail, history and device matching, network detection, the port list, device-type guesses, and the length and language rules for every explanation.
+They cover:
+
+- the Validation Set answers;
+- broken and hostile files, plus the tricky cases a hidden test file could hold (duplicate ports, empty hostnames, redirect pages, SMB on odd ports, Romanian file names);
+- the guardrail;
+- history and device matching;
+- network detection and the port list;
+- device-type guesses;
+- the AI helper's privacy and safety checks;
+- the length and language rules for every explanation.
 
 ---
 

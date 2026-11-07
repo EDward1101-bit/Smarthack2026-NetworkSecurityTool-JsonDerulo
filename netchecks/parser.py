@@ -61,6 +61,23 @@ def scan_meta(root):
     return {"target": args[-1] if args else "", "start": start}
 
 
+def _http_title(script):
+    """The page title from nmap's http-title script.
+
+    nmap puts the real title in <elem key="title">. When the server only
+    redirects, there is no title elem, and the output is a message such as
+    "Did not follow redirect to https://x/login": that is not a page title.
+    Hand-made files with only the output attribute still work.
+    """
+    elems = script.findall("elem")
+    for elem in elems:
+        if elem.get("key") == "title":
+            return elem.text or ""
+    if any(elem.get("key") == "redirect_url" for elem in elems):
+        return ""
+    return script.get("output", "")
+
+
 def parse_scan_file(file_path, mac_hasher=None):
     """Never raises: anything wrong with the file gives {"error": "ERROR"},
     so one bad file cannot stop the export of the others.
@@ -93,22 +110,25 @@ def _parse_scan_file(file_path, mac_hasher=None):
         mac = ""
         vendor = ""
 
+        ipv6_addr = ""
         for address in host_node.findall("address"):
             if address.get("addrtype") == "ipv4":
-                ip_addr = address.get("addr")
+                ip_addr = address.get("addr", "")
+            elif address.get("addrtype") == "ipv6" and not ipv6_addr:
+                ipv6_addr = address.get("addr", "")
             elif address.get("addrtype") == "mac":
                 mac = address.get("addr", "")
-                vendor = address.get("vendor", "")
+                vendor = address.get("vendor", "").strip()
+        ip_addr = ip_addr or ipv6_addr   # an IPv6-only host still gets an address in the CSV
 
+        # A <hostname name=""/> element is not a hostname: only a real name counts.
         hostname = ""
-        has_hostname = False
         hostnames = host_node.find("hostnames")
-        if hostnames is not None and len(hostnames.findall("hostname")) > 0:
-            has_hostname = True
-            hostname = next((h.get("name") for h in hostnames.findall("hostname")
-                             if h.get("name")), "")
+        if hostnames is not None:
+            hostname = next((h.get("name").strip() for h in hostnames.findall("hostname")
+                             if (h.get("name") or "").strip()), "")
 
-        identified.append(bool(vendor) or has_hostname)
+        identified.append(bool(vendor) or bool(hostname))
         host_obj = Host(
             ip=ip_addr if ip_addr else "",
             mac_masked=mask_mac(mac),
@@ -118,30 +138,35 @@ def _parse_scan_file(file_path, mac_hasher=None):
         )
         
         ports_node = host_node.find("ports")
+        seen_ports = set()
         if ports_node is not None:
             for port_node in ports_node.findall("port"):
                 state = port_node.find("state")
                 if state is None or state.get("state") != "open":
                     continue
-                    
+
                 port_id = int(port_node.get("portid", 0))
-                protocol = port_node.get("protocol", "")
-                
+                protocol = port_node.get("protocol", "").lower()
+                if (protocol, port_id) in seen_ports:
+                    continue          # the same port listed twice is still one door
+                seen_ports.add((protocol, port_id))
+
+                # An open port without a <service> element is still an open port
+                # (it counts for UNKNOWN_DEVICE); it just matches no service rule.
                 service_node = port_node.find("service")
                 if service_node is None:
-                    continue
-                    
-                service_name = service_node.get("name", "").lower()
+                    service_node = {}
+                service_name = service_node.get("name", "").strip().lower()
                 product = service_node.get("product", "")
                 version = service_node.get("version", "")
-                tunnel = service_node.get("tunnel", "")
-                
+                tunnel = service_node.get("tunnel", "").strip().lower()
+
                 http_title = ""
                 for script in port_node.findall("script"):
                     if script.get("id") == "http-title":
-                        http_title = script.get("output", "")
+                        http_title = _http_title(script)
                         break
-                        
+
                 port_obj = Port(
                     protocol=protocol, number=port_id, state="open",
                     service=service_name, product=product, version=version,
@@ -209,14 +234,20 @@ def _parse_scan_file(file_path, mac_hasher=None):
                 ))
 
         # Complex Rule: SMB Deduplication
+        # One finding per device: port 445 if open, else 139, else (SMB moved to
+        # another port) the lowest port where nmap saw it.
         if smb_ports:
-            smb_port = 445 if 445 in smb_ports else 139
-            if smb_port in smb_ports:
-                findings.append(Finding(
-                    file=filename, ip=host.ip, port=smb_port,
-                    code="SMB_EXPOSED", severity="medium", points=10,
-                    evidence=f"tcp/{smb_port} smb"
-                ))
+            if 445 in smb_ports:
+                smb_port = 445
+            elif 139 in smb_ports:
+                smb_port = 139
+            else:
+                smb_port = min(smb_ports)
+            findings.append(Finding(
+                file=filename, ip=host.ip, port=smb_port,
+                code="SMB_EXPOSED", severity="medium", points=10,
+                evidence=f"tcp/{smb_port} smb"
+            ))
 
         # Complex Rule: Unknown Device
         if not is_identified and len(host.ports) > 0:
@@ -225,6 +256,14 @@ def _parse_scan_file(file_path, mac_hasher=None):
                 code="UNKNOWN_DEVICE", severity="low", points=5,
                 evidence="No MAC vendor, no hostname"
             ))
+
+    # The same host listed twice in a file must not count its problems twice.
+    unique, seen = [], set()
+    for f in findings:
+        if (f.ip, f.port, f.code) not in seen:
+            seen.add((f.ip, f.port, f.code))
+            unique.append(f)
+    findings = unique
 
     total_points = sum(f.points for f in findings)
     network_score = max(0, 100 - total_points)

@@ -101,6 +101,89 @@ class BadInputTest(unittest.TestCase):
         self.assertEqual(scores, "file,network_score\na_ok.XML,40\nz_bad.xml,ERROR\n")
 
 
+def run(*hosts):
+    return "<nmaprun>" + "".join(hosts) + "</nmaprun>"
+
+
+def raw_host(ip, inner, mac=None, hostname=None):
+    mac_xml = f'<address addr="AA:BB:CC:DD:EE:FF" addrtype="mac" vendor="{mac}"/>' if mac else ""
+    name_xml = f'<hostnames><hostname name="{hostname}"/></hostnames>' if hostname is not None else ""
+    return (f'<host><address addr="{ip}" addrtype="ipv4"/>{mac_xml}{name_xml}'
+            f"<ports>{inner}</ports></host>")
+
+
+def raw_port(n, inner="", proto="tcp", state="open"):
+    return f'<port protocol="{proto}" portid="{n}"><state state="{state}"/>{inner}</port>'
+
+
+class TrapTest(unittest.TestCase):
+    """Edge cases a hidden test file could contain (each one failed before)."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def rows(self, xml, name="t.xml"):
+        path = os.path.join(self.dir.name, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(xml)
+        result = parse_scan_file(path)
+        rows = sorted(((f.ip, f.port, f.code) for f in result["findings"]),
+                      key=lambda r: (r[0], -1 if r[1] is None else r[1], r[2]))
+        return rows, result["score"]
+
+    def test_empty_hostname_is_not_a_hostname(self):
+        rows, _ = self.rows(run(raw_host("192.168.1.9", raw_port(23, '<service name="telnet"/>'),
+                                         hostname="")))
+        self.assertIn(("192.168.1.9", None, "UNKNOWN_DEVICE"), rows)
+
+    def test_open_port_without_service_counts_for_unknown_device(self):
+        rows, score = self.rows(run(raw_host("192.168.1.9", raw_port(5555))))
+        self.assertEqual(rows, [("192.168.1.9", None, "UNKNOWN_DEVICE")])
+        self.assertEqual(score, 95)
+
+    def test_redirect_to_login_is_not_a_title(self):
+        script = ('<script id="http-title" output="Did not follow redirect to https://x/login">'
+                  '<elem key="redirect_url">https://x/login</elem></script>')
+        rows, score = self.rows(run(raw_host("192.168.1.1", raw_port(80, '<service name="http"/>' + script),
+                                             mac="Netgear")))
+        self.assertEqual((rows, score), ([], 100))
+
+    def test_title_elem_and_output_only_both_work(self):
+        elem = '<script id="http-title" output="Router Login"><elem key="title">Router Login</elem></script>'
+        plain = '<script id="http-title" output="Admin page"/>'
+        rows, _ = self.rows(run(raw_host("192.168.1.1", raw_port(80, '<service name="http"/>' + elem)
+                                         + raw_port(81, '<service name="http"/>' + plain), mac="Netgear")))
+        self.assertEqual([r[1] for r in rows], [80, 81])
+
+    def test_same_port_twice_counts_once(self):
+        port = raw_port(23, '<service name="telnet"/>')
+        rows, score = self.rows(run(raw_host("192.168.1.9", port + port, mac="X"),
+                                    raw_host("192.168.1.9", port, mac="X")))
+        self.assertEqual((rows, score), ([("192.168.1.9", 23, "TELNET_OPEN")], 80))
+
+    def test_smb_on_other_port(self):
+        rows, _ = self.rows(run(raw_host("192.168.1.9", raw_port(4455, '<service name="microsoft-ds"/>'),
+                                         mac="X")))
+        self.assertEqual(rows, [("192.168.1.9", 4455, "SMB_EXPOSED")])
+
+    def test_ipv6_only_host_keeps_its_address(self):
+        xml = ('<nmaprun><host><address addr="fe80::1" addrtype="ipv6"/><ports>'
+               + raw_port(23, '<service name="telnet"/>') + "</ports></host></nmaprun>")
+        rows, _ = self.rows(xml)
+        self.assertTrue(all(ip == "fe80::1" for ip, _, _ in rows))
+
+    def test_romanian_file_name_does_not_crash_export(self):
+        name = "rețea_acasă.xml"
+        with open(os.path.join(self.dir.name, name), "w", encoding="utf-8") as f:
+            f.write(run(raw_host("192.168.1.9", raw_port(23, '<service name="telnet"/>'), mac="X")))
+        out = os.path.join(self.dir.name, "out")
+        with redirect_stdout(StringIO()):
+            export_folder(self.dir.name, out)
+        with open(os.path.join(out, "scores.csv"), encoding="utf-8") as f:
+            self.assertIn(f"{name},80", f.read())
+
+
 class GuardrailTest(unittest.TestCase):
     HOTSPOT = "172.20.10.0/28"
 

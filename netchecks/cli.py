@@ -30,7 +30,16 @@ def finding_sort_key(f):
 
 
 def export_folder(folder_path, out_dir="."):
-    xml_files = sorted(n for n in os.listdir(folder_path) if n.lower().endswith(".xml"))
+    try:
+        names = sorted(os.listdir(folder_path))
+    except OSError as e:
+        sys.exit(f"ERROR: cannot open folder {folder_path}: {e.strerror or e}")
+    xml_files = [n for n in names
+                 if n.lower().endswith(".xml") and os.path.isfile(os.path.join(folder_path, n))]
+    # Say which files were left out, so a scan saved under another extension is noticed.
+    skipped = [n for n in names if n not in xml_files and not n.startswith(".")]
+    if skipped:
+        print(f"Not .xml, skipped: {', '.join(skipped)}", file=sys.stderr)
     export_files([os.path.join(folder_path, n) for n in xml_files], out_dir)
 
 
@@ -48,6 +57,8 @@ def export_files(paths, out_dir="."):
             if result.get("reason") == "too_big":
                 print(f"{filename}: larger than {MAX_SCAN_BYTES // (1024 * 1024)} MB, not read.",
                       file=sys.stderr)
+            else:
+                print(f"{filename}: not a readable nmap XML file, score ERROR.", file=sys.stderr)
             continue
 
         scores_data.append([filename, result["score"]])
@@ -56,14 +67,16 @@ def export_files(paths, out_dir="."):
     findings.sort(key=finding_sort_key)
 
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "findings.csv"), "w", newline="") as f_csv:
+    # UTF-8 always: a file name like "rețea_acasă.xml" must not crash the export
+    # on Windows, where the default encoding cannot write "ț".
+    with open(os.path.join(out_dir, "findings.csv"), "w", newline="", encoding="utf-8") as f_csv:
         writer = csv.writer(f_csv, lineterminator="\n")
         writer.writerow(["file", "ip", "port", "finding_code", "severity"])
         for f in findings:
             # UNKNOWN_DEVICE has no port -> empty column
             writer.writerow([f.file, f.ip, "" if f.port is None else f.port, f.code, f.severity])
 
-    with open(os.path.join(out_dir, "scores.csv"), "w", newline="") as s_csv:
+    with open(os.path.join(out_dir, "scores.csv"), "w", newline="", encoding="utf-8") as s_csv:
         writer = csv.writer(s_csv, lineterminator="\n")
         writer.writerow(["file", "network_score"])
         writer.writerows(scores_data)
