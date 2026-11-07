@@ -20,8 +20,10 @@ import subprocess
 from typing import NamedTuple
 
 from netchecks.guardrail import GuardrailError, check_target
+from netchecks.ports import nmap_port_spec
 
-PORTS = "T:1-1024,U:53,123,161,1900,5353"
+# FR-04: nmap's top 1000 TCP ports (+ catalog ports outside them) and UDP 53,123,161,1900,5353.
+PORTS = nmap_port_spec()
 IS_WINDOWS = platform.system() == "Windows"
 
 

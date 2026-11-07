@@ -36,3 +36,17 @@ export function countBySeverity(findings) {
   }
   return counts;
 }
+
+// FR-03: "Printer", "Phone or tablet", ... (a guess made by netchecks/devicetype.py)
+export function deviceTypeLabel(device, t) {
+  const type = device.device_type ? device.device_type.type : "unknown";
+  return t.deviceTypes[type] || t.deviceTypes.unknown;
+}
+
+// Why we guessed that type: "name: router.lan; maker: TP-Link; open port: tcp/53 domain"
+export function deviceTypeReason(device, t) {
+  const signals = device.device_type ? device.device_type.signals : [];
+  return signals
+    .map((s) => (s.kind === "random_mac" ? t.signalKinds.random_mac : `${t.signalKinds[s.kind] || s.kind}: ${s.value}`))
+    .join("; ");
+}

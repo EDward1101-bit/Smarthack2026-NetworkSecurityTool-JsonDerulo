@@ -4,6 +4,7 @@ import argparse
 import ipaddress
 import json
 import sys
+from datetime import datetime
 
 if __package__ in (None, ""):
     # Run as a script (python netchecks/cli.py): make the repo root importable.
@@ -11,7 +12,7 @@ if __package__ in (None, ""):
 
 from netchecks import history
 from netchecks.db import HistoryStore, default_path
-from netchecks.parser import parse_scan_file
+from netchecks.parser import MAX_SCAN_BYTES, parse_scan_file
 from netchecks.scanner import ScanError, run_scan
 
 
@@ -38,6 +39,9 @@ def export_folder(folder_path, out_dir="."):
 
         if "error" in result:
             scores_data.append([filename, "ERROR"])
+            if result.get("reason") == "too_big":
+                print(f"{filename}: larger than {MAX_SCAN_BYTES // (1024 * 1024)} MB, not read.",
+                      file=sys.stderr)
             continue
 
         scores_data.append([filename, result["score"]])
@@ -190,6 +194,12 @@ def run_history(action, args):
             sys.exit(f"Unknown history action '{action}'. Use add, list, diff, trend or delete-all.")
 
 
+def default_scan_out():
+    """A new file per scan, inside the gitignored output/ folder (NFR-02)."""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    return os.path.join("output", "scans", f"scan-{stamp}.xml")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
     parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
@@ -197,7 +207,9 @@ def main():
     parser.add_argument("--scan", nargs="?", const="", metavar="TARGET",
                         help="Live scan. TARGET = IP or subnet inside the connected network "
                              "(omit for the whole connected subnet, max /24)")
-    parser.add_argument("--scan-out", default="scan.xml", help="XML file for --scan")
+    parser.add_argument("--scan-out", metavar="FILE",
+                        help="XML file for --scan (default: output/scans/scan-<date>-<time>.xml; "
+                             "output/ is gitignored because raw scans hold full MAC addresses)")
     parser.add_argument("--confirm", action="store_true",
                         help="Mandatory flag for live scans and for --history delete-all")
     parser.add_argument("--history", nargs="+", metavar="ACTION",
@@ -216,7 +228,7 @@ def main():
 
     elif args.scan is not None:
         try:
-            out = run_scan(args.scan or None, args.scan_out, args.confirm)
+            out = run_scan(args.scan or None, args.scan_out or default_scan_out(), args.confirm)
         except ScanError as e:
             sys.exit(f"ERROR: {e}")
         result = parse_scan_file(out)

@@ -3,6 +3,10 @@ import re
 from defusedxml.ElementTree import parse
 from netchecks.models import Port, Host, Finding
 
+# NFR-03: refuse huge files before parsing them. A /24 scan of the top 1000 ports
+# is well under 1 MB; 20 MB leaves plenty of room and stops memory abuse.
+MAX_SCAN_BYTES = 20 * 1024 * 1024
+
 def version_tuple(version):
     """Leading numeric part of a version string as a tuple of ints.
 
@@ -66,6 +70,8 @@ def parse_scan_file(file_path, mac_hasher=None):
     and the hash.
     """
     try:
+        if os.path.getsize(file_path) > MAX_SCAN_BYTES:
+            return {"error": "ERROR", "reason": "too_big"}
         return _parse_scan_file(file_path, mac_hasher)
     except Exception:
         return {"error": "ERROR"}

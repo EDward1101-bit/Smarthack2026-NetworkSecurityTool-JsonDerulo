@@ -2,7 +2,7 @@ import Panel from "../components/Panel.jsx";
 import NoScan from "../components/NoScan.jsx";
 import ProblemCard from "../components/ProblemCard.jsx";
 import SeverityLabel from "../components/SeverityLabel.jsx";
-import { deviceLabel, worstSeverity } from "../format.js";
+import { deviceLabel, deviceTypeLabel, deviceTypeReason, worstSeverity } from "../format.js";
 
 // A table of all devices (most risky first). Clicking "Details" shows one device.
 export default function DevicesPage({ t, lang, scan, explanations, goTo, selectedDevice, setSelectedDevice }) {
@@ -38,6 +38,7 @@ export default function DevicesPage({ t, lang, scan, explanations, goTo, selecte
           <thead>
             <tr>
               <th scope="col">{t.device}</th>
+              <th scope="col">{t.deviceType}</th>
               <th scope="col">{t.ipAddress}</th>
               <th scope="col">{t.problems}</th>
               <th scope="col">{t.riskPoints}</th>
@@ -52,6 +53,7 @@ export default function DevicesPage({ t, lang, scan, explanations, goTo, selecte
               return (
                 <tr key={d.ip}>
                   <td>{d.hostname || d.vendor || t.unknownDevice}</td>
+                  <td>{deviceTypeLabel(d, t)}</td>
                   <td>{d.ip}</td>
                   <td>
                     {worst ? (
@@ -93,6 +95,15 @@ function DeviceDetails({ device, t, lang, explanations, onBack }) {
             <tr>
               <th scope="row">{t.name}</th>
               <td>{device.hostname || t.unknownDevice}</td>
+            </tr>
+            <tr>
+              <th scope="row">{t.deviceType}</th>
+              <td>{deviceTypeLabel(device, t)}</td>
+            </tr>
+            <tr>
+              <th scope="row">{t.deviceTypeWhy}</th>
+              {/* Hostnames come from the scan file: untrusted, shown as plain text. */}
+              <td>{deviceTypeReason(device, t) || t.deviceTypeNoClue}</td>
             </tr>
             <tr>
               <th scope="row">{t.maker}</th>

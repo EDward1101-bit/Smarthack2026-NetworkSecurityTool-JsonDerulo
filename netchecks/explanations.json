@@ -7,16 +7,16 @@
         },
         "fixes": {
             "en": [
-                "Log into the device's settings menu.",
+                "Open the device's settings page or app.",
                 "Look for 'Remote Management' or 'Administration'.",
                 "Turn off 'Telnet'.",
-                "Turn on 'SSH' instead if you need to log in from far away."
+                "If you really need to log in to it from another computer, turn on 'SSH' instead (the protected version of Telnet)."
             ],
             "ro": [
-                "Intră în meniul de setări al dispozitivului.",
-                "Caută 'Remote Management' (Management de la distanță) sau 'Administration' (Administrare).",
+                "Deschide pagina de setări sau aplicația dispozitivului.",
+                "Caută 'Remote Management' (Administrare de la distanță) sau 'Administration' (Administrare).",
                 "Oprește 'Telnet'.",
-                "Pornește 'SSH' în schimb, dacă trebuie să te conectezi de la distanță."
+                "Dacă chiar trebuie să intri pe el de pe alt calculator, pornește în schimb 'SSH' (varianta protejată a lui Telnet)."
             ]
         }
     },
@@ -29,15 +29,15 @@
         "fixes": {
             "en": [
                 "On your Windows computer, open Settings.",
-                "Click on 'System', then find 'Remote Desktop'.",
+                "Click 'System', then 'Remote Desktop'.",
                 "Turn the switch to 'Off'.",
-                "If you need it for work, ask your IT team to set up a VPN first."
+                "If you need it for work, ask your IT person to set up a VPN first (a private, locked connection to your computer)."
             ],
             "ro": [
-                "Pe calculatorul tău cu Windows, deschide Setări.",
-                "Dă click pe 'Sistem', apoi găsește 'Remote Desktop' (Desktop la distanță).",
-                "Oprește comutatorul pe 'Off'.",
-                "Dacă ai nevoie pentru muncă, cere echipei tale de IT să configureze un VPN mai întâi."
+                "Pe calculatorul cu Windows, deschide Setări.",
+                "Dă click pe 'Sistem', apoi pe 'Remote Desktop' (Desktop la distanță).",
+                "Pune comutatorul pe 'Off' (Oprit).",
+                "Dacă ai nevoie de el pentru muncă, roagă persoana de la IT să pună mai întâi un VPN (o conexiune privată, încuiată, către calculatorul tău)."
             ]
         }
     },
@@ -68,16 +68,16 @@
         },
         "fixes": {
             "en": [
-                "Open the settings file for your database (like my.cnf or postgresql.conf).",
-                "Find the line that says 'bind-address'.",
-                "Change it to '127.0.0.1' so it only listens to itself.",
-                "Restart the database program."
+                "Find the database program on this device (the scan shows its name, for example Redis or MySQL).",
+                "If nobody uses it any more, stop it or uninstall it.",
+                "If it is needed, ask the person who installed it to make it answer only to the same computer, not to the whole network.",
+                "Make sure the database asks for a strong password."
             ],
             "ro": [
-                "Deschide fișierul de setări pentru baza ta de date (cum ar fi my.cnf sau postgresql.conf).",
-                "Găsește linia care spune 'bind-address'.",
-                "Schimb-o în '127.0.0.1' ca să asculte doar de sine însăși.",
-                "Repornește programul bazei de date."
+                "Găsește programul de bază de date de pe acest dispozitiv (scanarea îi arată numele, de exemplu Redis sau MySQL).",
+                "Dacă nu îl mai folosește nimeni, oprește-l sau dezinstalează-l.",
+                "Dacă e nevoie de el, roagă persoana care l-a instalat să-l facă să răspundă doar aceluiași calculator, nu întregii rețele.",
+                "Asigură-te că baza de date cere o parolă puternică."
             ]
         }
     },
@@ -90,15 +90,15 @@
         "fixes": {
             "en": [
                 "Open the app on your phone that controls the camera.",
-                "Go to the camera's security settings.",
-                "Turn off 'RTSP' or 'Local Stream' if you only view it through the cloud.",
-                "Change the camera's admin password."
+                "Go to the camera's security or network settings.",
+                "Turn off 'RTSP' or 'Local stream' (the setting that lets other devices on your Wi-Fi watch the video), if you only watch it in the app.",
+                "Change the camera's password to a long, new one."
             ],
             "ro": [
                 "Deschide aplicația de pe telefon care controlează camera.",
-                "Mergi la setările de securitate ale camerei.",
-                "Oprește 'RTSP' sau 'Local Stream' dacă o vizualizezi doar prin cloud.",
-                "Schimbă parola de administrator a camerei."
+                "Mergi la setările de securitate sau de rețea ale camerei.",
+                "Oprește 'RTSP' sau 'Local stream' (setarea care lasă alte dispozitive din Wi-Fi să vadă imaginea), dacă te uiți doar din aplicație.",
+                "Schimbă parola camerei cu una nouă și lungă."
             ]
         }
     },
@@ -110,16 +110,16 @@
         },
         "fixes": {
             "en": [
-                "Find out which device has this old software from the scan details.",
-                "Log into that device and check for system updates.",
-                "Install the newest firmware or software update.",
-                "If the device can no longer be updated, you should disconnect it from the network."
+                "See which device has the old program in the scan details.",
+                "Open that device's settings and look for 'Update' or 'Firmware' (the device's own software).",
+                "Install the newest update.",
+                "If the device cannot be updated any more, unplug it from the network."
             ],
             "ro": [
-                "Află ce dispozitiv are acest software vechi din detaliile scanării.",
-                "Conectează-te la acel dispozitiv și verifică actualizările de sistem.",
-                "Instalează cel mai nou firmware sau actualizare de software.",
-                "Dacă dispozitivul nu mai poate fi actualizat, ar trebui să-l deconectezi de la rețea."
+                "Vezi în detaliile scanării ce dispozitiv are programul vechi.",
+                "Deschide setările acelui dispozitiv și caută 'Update' (Actualizare) sau 'Firmware' (programul propriu al dispozitivului).",
+                "Instalează cea mai nouă actualizare.",
+                "Dacă dispozitivul nu mai poate fi actualizat, deconectează-l de la rețea."
             ]
         }
     },
@@ -131,16 +131,16 @@
         },
         "fixes": {
             "en": [
-                "Go to the settings of your router or storage drive.",
+                "Open the settings of your router or storage drive.",
                 "Find the 'File Sharing' or 'FTP' section.",
                 "Turn off 'FTP'.",
-                "Use 'SFTP' or a cloud drive instead for sharing files."
+                "To share files, use a protected way instead, such as a cloud folder (Google Drive, OneDrive) or 'SFTP' (the locked version of FTP)."
             ],
             "ro": [
-                "Mergi la setările routerului sau unității tale de stocare.",
+                "Deschide setările routerului sau ale unității de stocare.",
                 "Găsește secțiunea 'File Sharing' (Partajare fișiere) sau 'FTP'.",
                 "Oprește 'FTP'.",
-                "Folosește 'SFTP' sau o unitate cloud în schimb pentru partajarea fișierelor."
+                "Ca să împarți fișiere, folosește o cale protejată, de exemplu un folder în cloud (Google Drive, OneDrive) sau 'SFTP' (varianta încuiată a lui FTP)."
             ]
         }
     },
@@ -152,16 +152,16 @@
         },
         "fixes": {
             "en": [
-                "Log into the device's settings page.",
+                "Open the device's settings page.",
                 "Look for 'Administration' or 'Security'.",
-                "Turn on 'HTTPS Access' or 'Secure Web Access'.",
-                "From now on, only use the secure link (starting with https://) to log in."
+                "Turn on 'HTTPS' or 'Secure web access' (this adds the padlock in the browser).",
+                "From now on, open the settings only with the link that starts with https://."
             ],
             "ro": [
-                "Conectează-te la pagina de setări a dispozitivului.",
+                "Deschide pagina de setări a dispozitivului.",
                 "Caută 'Administration' (Administrare) sau 'Security' (Securitate).",
-                "Pornește 'HTTPS Access' (Acces HTTPS) sau 'Secure Web Access' (Acces Web Sigur).",
-                "De acum înainte, folosește doar linkul sigur (care începe cu https://) pentru a te conecta."
+                "Pornește 'HTTPS' sau 'Secure web access' (Acces web sigur), care adaugă lacătul din browser.",
+                "De acum, deschide setările doar cu linkul care începe cu https://."
             ]
         }
     },
@@ -192,16 +192,16 @@
         },
         "fixes": {
             "en": [
-                "Open your smart home hub (like Home Assistant or Mosquitto).",
-                "Go to the user settings.",
-                "Turn off 'anonymous access'.",
-                "Create a strong username and password for your devices to use."
+                "Open the settings of your smart home hub (for example Home Assistant or Mosquitto).",
+                "Go to the users or security settings.",
+                "Turn off 'anonymous access' (letting anyone connect without a password).",
+                "Create a username and a strong password for your devices to use."
             ],
             "ro": [
-                "Deschide hub-ul casei tale inteligente (cum ar fi Home Assistant sau Mosquitto).",
-                "Mergi la setările utilizatorului.",
-                "Oprește 'accesul anonim'.",
-                "Creează un nume de utilizator și o parolă puternice pentru ca dispozitivele tale să le folosească."
+                "Deschide setările hub-ului casei inteligente (de exemplu Home Assistant sau Mosquitto).",
+                "Mergi la setările de utilizatori sau de securitate.",
+                "Oprește 'anonymous access' (accesul oricui, fără parolă).",
+                "Creează un nume de utilizator și o parolă puternică pe care să le folosească dispozitivele."
             ]
         }
     },
@@ -213,16 +213,16 @@
         },
         "fixes": {
             "en": [
-                "Log into your internet router's settings page.",
-                "Look for 'Advanced Settings' or 'WAN'.",
-                "Find the 'UPnP' setting.",
-                "Turn 'UPnP' off completely."
+                "Open your internet router's settings page.",
+                "Look for 'Advanced settings'.",
+                "Find the setting called 'UPnP'.",
+                "Turn 'UPnP' off."
             ],
             "ro": [
-                "Conectează-te la pagina de setări a routerului tău de internet.",
-                "Caută 'Advanced Settings' (Setări avansate) sau 'WAN'.",
-                "Găsește setarea 'UPnP'.",
-                "Oprește 'UPnP' complet."
+                "Deschide pagina de setări a routerului de internet.",
+                "Caută 'Advanced settings' (Setări avansate).",
+                "Găsește setarea numită 'UPnP'.",
+                "Oprește 'UPnP'."
             ]
         }
     },
@@ -234,16 +234,16 @@
         },
         "fixes": {
             "en": [
-                "Go to the device's administration page.",
-                "Look for 'Network Management' or 'SNMP'.",
-                "Turn off the SNMP service.",
-                "If you must use it, change the community string from 'public' to a secret password."
+                "Open the device's settings page.",
+                "Look for 'Network management' or 'SNMP'.",
+                "Turn off 'SNMP'.",
+                "If you need it, replace the word 'public' in its settings (it works like a password) with a long secret word."
             ],
             "ro": [
-                "Mergi la pagina de administrare a dispozitivului.",
-                "Caută 'Network Management' (Management de rețea) sau 'SNMP'.",
-                "Oprește serviciul SNMP.",
-                "Dacă trebuie să-l folosești, schimbă șirul comunității din 'public' într-o parolă secretă."
+                "Deschide pagina de setări a dispozitivului.",
+                "Caută 'Network management' (Administrarea rețelei) sau 'SNMP'.",
+                "Oprește 'SNMP'.",
+                "Dacă ai nevoie de el, înlocuiește cuvântul 'public' din setările lui (funcționează ca o parolă) cu un cuvânt secret și lung."
             ]
         }
     },
@@ -255,16 +255,16 @@
         },
         "fixes": {
             "en": [
-                "Open the printer's settings menu.",
-                "Look for network or security settings.",
-                "Turn off 'Port 9100' or 'Raw Printing'.",
-                "Make sure 'IPP' or secure printing is enabled instead."
+                "Open the printer's settings menu or its settings page.",
+                "Look for the network or security settings.",
+                "Turn off 'Port 9100' or 'Raw printing' (an old way to print that does not check who is printing).",
+                "Keep the normal printing your laptop and phone use (often called 'IPP' or 'AirPrint') turned on."
             ],
             "ro": [
-                "Deschide meniul de setări al imprimantei.",
+                "Deschide meniul de setări al imprimantei sau pagina ei de setări.",
                 "Caută setările de rețea sau de securitate.",
-                "Oprește 'Port 9100' sau 'Raw Printing' (Imprimare brută).",
-                "Asigură-te că 'IPP' sau imprimarea sigură este activată în schimb."
+                "Oprește 'Port 9100' sau 'Raw printing' (o metodă veche de tipărire care nu verifică cine tipărește).",
+                "Lasă pornită tipărirea obișnuită folosită de laptop și telefon (numită des 'IPP' sau 'AirPrint')."
             ]
         }
     },
@@ -276,14 +276,14 @@
         },
         "fixes": {
             "en": [
-                "Look at the IP address of this device in the report.",
-                "Walk around your house and try to figure out what it is (like an old smart bulb).",
-                "If you do not recognize it, log into your router and block its access to the Wi-Fi."
+                "Note this device's address from the report (numbers like 192.168.1.99).",
+                "Look around your home for a device you forgot about, like an old smart bulb or camera.",
+                "If you do not recognise it, open your router's settings and block that device from your Wi-Fi."
             ],
             "ro": [
-                "Uită-te la adresa IP a acestui dispozitiv în raport.",
-                "Plimbă-te prin casă și încearcă să-ți dai seama ce este (cum ar fi un bec inteligent vechi).",
-                "Dacă nu îl recunoști, conectează-te la router și blochează-i accesul la Wi-Fi."
+                "Notează adresa acestui dispozitiv din raport (numere ca 192.168.1.99).",
+                "Uită-te prin casă după un dispozitiv uitat, de exemplu un bec inteligent sau o cameră veche.",
+                "Dacă nu îl recunoști, deschide setările routerului și blochează-i accesul la Wi-Fi."
             ]
         }
     },

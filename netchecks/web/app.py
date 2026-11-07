@@ -17,8 +17,9 @@ from fastapi.staticfiles import StaticFiles
 from netchecks import history
 from netchecks.cli import finding_sort_key
 from netchecks.db import HistoryStore, default_path
+from netchecks.devicetype import guess_device_type, guess_for_host
 from netchecks.explainer import load_fallback_explanations
-from netchecks.parser import parse_scan_file
+from netchecks.parser import MAX_SCAN_BYTES, parse_scan_file
 from netchecks.scanner import ScanError, get_network_info
 
 PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +29,7 @@ EXAMPLE_DIRS = {
     "validation": os.path.join(REPO_ROOT, "validation_set"),
     "lab": os.path.join(REPO_ROOT, "tests", "fixtures", "lab"),
 }
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # NFR-03: refuse huge files before parsing
+MAX_UPLOAD_BYTES = MAX_SCAN_BYTES  # NFR-03: same limit as the parser, checked before saving
 
 app = FastAPI(title="NetCheck")
 
@@ -49,6 +50,7 @@ def build_devices(hosts, findings):
                  "product": p.product, "version": p.version}
                 for p in host.ports
             ],
+            "device_type": guess_for_host(host),   # FR-03: best guess, with its evidence
             "findings": [],
             "risk_points": 0,
         }
@@ -56,6 +58,7 @@ def build_devices(hosts, findings):
         device = devices.setdefault(f.ip, {
             "ip": f.ip, "hostname": "", "vendor": "", "mac_masked": "",
             "open_ports": None,  # None = the parser did not tell us
+            "device_type": guess_device_type(),
             "findings": [], "risk_points": 0,
         })
         device["findings"].append(asdict(f))
@@ -65,9 +68,13 @@ def build_devices(hosts, findings):
     for device in devices.values():
         device["findings"].sort(key=lambda f: (-f["points"], f["port"] or -1, f["code"]))
 
+    # Most risky device first: most risk points; on a tie, the one with the worst
+    # single problem (one High beats two Mediums), then the export order.
     ip_order = {f.ip: i for i, f in enumerate(sorted(findings, key=finding_sort_key))}
     return sorted(devices.values(),
-                  key=lambda d: (-d["risk_points"], ip_order.get(d["ip"], 10**6), d["ip"]))
+                  key=lambda d: (-d["risk_points"],
+                                 -max((f["points"] for f in d["findings"]), default=0),
+                                 ip_order.get(d["ip"], 10**6), d["ip"]))
 
 
 def shape_result(result, display_name):
@@ -92,9 +99,10 @@ def shape_result(result, display_name):
     }
 
 
-def analyse_and_save(path, display_name):
+def analyse_and_save(path, display_name, network=None):
     """Parse a file for the page, and save it to history (FR-10).
 
+    network: history label; None = the subnet the scan covered.
     "changes" holds what is new since the previous scan of the same network
     (FR-13), or None for the first scan of a network.
     """
@@ -102,7 +110,7 @@ def analyse_and_save(path, display_name):
     if not result["ok"]:
         return result
     with HistoryStore() as store:
-        saved = history.import_scan(store, path)
+        saved = history.import_scan(store, path, network)
     diff = saved["diff"]
     if diff is not None:
         result["changes"] = {
@@ -117,6 +125,43 @@ def safe_name(name):
     """Keep uploaded file names readable but harmless."""
     name = os.path.basename(name or "scan.xml")
     return re.sub(r"[^A-Za-z0-9._-]", "_", name)[:100] or "scan.xml"
+
+
+def pair_name(name):
+    """The part of a file name shared by the scans of one network over time.
+
+        V6a_before.xml, V6b_after.xml        -> "V6"
+        lab_before.xml, lab_after.xml        -> "lab"
+        scan_01.xml, scan_02.xml             -> "scan"
+        home-2026-11-07.xml, home-20261108   -> "home"
+        V1_home_basic.xml                    -> "V1_home_basic"
+    """
+    stem = os.path.splitext(name)[0]
+    stem = re.sub(r"[-_ ]?(before|after)$", "", stem, flags=re.IGNORECASE)
+    stem = re.sub(r"[-_ ]?\d{4}-?\d{2}-?\d{2}([-_T]?\d{4,6})?$", "", stem)   # a date / time
+    stem = re.sub(r"[-_ ]\d{1,3}$", "", stem)                                # scan_01
+    stem = re.sub(r"(\d)[ab]$", r"\1", stem)                                 # V6a / V6b -> V6
+    return stem or os.path.splitext(name)[0]
+
+
+def example_network(group, name):
+    """History label for a bundled example file.
+
+    All validation files use the same subnet (192.168.1.0/24) but are different
+    homes, so each one gets its own label; only a before/after pair shares one:
+        V1_home_basic.xml          -> "example V1_home_basic"
+        V6a_before.xml, V6b_after  -> "example V6"
+        lab_before.xml, lab_after  -> "example lab"
+    """
+    return f"example {pair_name(name)}"
+
+
+def upload_network(name):
+    """History label for an uploaded file, for the same reason as the examples:
+    files from different homes (e.g. the jury's Test Set) often share a subnet
+    such as 192.168.1.0/24 and must not be compared with each other.
+    A file that is already in the history (e.g. saved by --scan) keeps its label."""
+    return f"file {pair_name(name)}"
 
 
 def list_examples():
@@ -158,7 +203,8 @@ def analyse_example(name: str):
     example = list_examples().get(name)  # only names from the list: no path tricks
     if example is None:
         raise HTTPException(404, "No such example file.")
-    return analyse_and_save(example["path"], name)
+    return analyse_and_save(example["path"], name,
+                            network=example_network(example["group"], name))
 
 
 @app.post("/api/analyse")
@@ -174,7 +220,7 @@ async def analyse(files: list[UploadFile]):
             path = os.path.join(tmp, name)
             with open(path, "wb") as f:
                 f.write(data)
-            results.append(analyse_and_save(path, name))
+            results.append(analyse_and_save(path, name, network=upload_network(name)))
     return results
 
 

@@ -20,6 +20,7 @@ import os
 from datetime import datetime, timezone
 
 from netchecks.db import HistoryStore, delete_all as _delete_all  # noqa: F401 (re-export)
+from netchecks.devicetype import guess_device_type
 from netchecks.matching import KnownDevice, match_hosts
 from netchecks.parser import parse_scan_file
 
@@ -269,6 +270,9 @@ def get_scan(store, scan_id):
         hosts[r["device_id"]]["findings"].append(
             {"port": r["port"], "code": r["code"], "severity": r["severity"],
              "points": r["points"], "evidence": r["evidence"]})
+    for h in hosts.values():   # FR-03: best guess of the kind of device
+        h["device_type"] = guess_device_type(h["hostname"], h["vendor"], h["ports"],
+                                             h["mac_masked"])
     return {
         "scan_id": s["id"], "network": s["network"], "scanned_at": s["scanned_at"],
         "imported_at": s["imported_at"], "source_file": s["source_file"], "score": s["score"],

@@ -45,6 +45,30 @@ export const TEXT = {
     details: "Details",
     back: "Back",
 
+    // FR-03: what kind of device it probably is
+    deviceType: "Type (best guess)",
+    deviceTypeWhy: "Why we think so",
+    deviceTypeNoClue: "The scan did not show enough to tell.",
+    deviceTypes: {
+      router: "Router or Wi-Fi access point",
+      camera: "Security camera or video recorder",
+      printer: "Printer",
+      tv: "Smart TV or media player",
+      smart_home: "Smart home device (plug, bulb, hub)",
+      nas: "Network file storage (NAS)",
+      windows_pc: "Windows computer",
+      computer: "Computer or laptop",
+      server: "Server or always-on computer",
+      phone: "Phone or tablet",
+      unknown: "Unknown type",
+    },
+    signalKinds: {
+      hostname: "name",
+      vendor: "maker",
+      port: "open port",
+      random_mac: "uses a hidden (random) MAC address, like phones do",
+    },
+
     // severity
     severity: {
       high: "High risk",
@@ -191,6 +215,29 @@ export const TEXT = {
     noPort: "tot dispozitivul",
     details: "Detalii",
     back: "Înapoi",
+
+    deviceType: "Tip (estimare)",
+    deviceTypeWhy: "De ce credem asta",
+    deviceTypeNoClue: "Scanarea nu a arătat destul ca să ne dăm seama.",
+    deviceTypes: {
+      router: "Router sau punct de acces Wi-Fi",
+      camera: "Cameră de supraveghere sau înregistrator video",
+      printer: "Imprimantă",
+      tv: "Televizor inteligent sau media player",
+      smart_home: "Dispozitiv de casă inteligentă (priză, bec, hub)",
+      nas: "Spațiu de stocare în rețea (NAS)",
+      windows_pc: "Calculator cu Windows",
+      computer: "Calculator sau laptop",
+      server: "Server sau calculator mereu pornit",
+      phone: "Telefon sau tabletă",
+      unknown: "Tip necunoscut",
+    },
+    signalKinds: {
+      hostname: "nume",
+      vendor: "producător",
+      port: "port deschis",
+      random_mac: "folosește o adresă MAC ascunsă (aleatoare), ca telefoanele",
+    },
 
     severity: {
       high: "Risc mare",
