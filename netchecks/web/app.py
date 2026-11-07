@@ -183,6 +183,10 @@ def list_examples():
 @app.get("/api/network")
 def network():
     """FR-01: interface, IP, subnet and gateway of this laptop (no scan)."""
+    if os.environ.get("NETCHECK_IN_DOCKER"):
+        # Inside a container we would only see Docker's own virtual network,
+        # not the laptop's Wi-Fi: say so instead of showing the wrong network.
+        return {"docker": True}
     try:
         info = get_network_info()
     except ScanError as e:

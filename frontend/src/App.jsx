@@ -189,6 +189,9 @@ function NetworkInfo({ t, network }) {
   if (!network) {
     return null;
   }
+  if (network.docker) {
+    return <p className="network-info">{t.inDocker}</p>;
+  }
   if (network.error) {
     return <p className="network-info">{t.notConnected}</p>;
   }

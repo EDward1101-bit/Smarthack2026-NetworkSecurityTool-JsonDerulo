@@ -16,6 +16,7 @@ venv/
 *.sqlite
 data/
 output/
+input/
 
 # generated results and raw scans: never commit them. Raw nmap XML holds full
 # MAC addresses (personal data, NFR-02). Our lab scans live only in tests/fixtures/lab/.

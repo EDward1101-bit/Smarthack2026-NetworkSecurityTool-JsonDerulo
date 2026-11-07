@@ -216,7 +216,7 @@ def report_data(scan, diff=None, lang="en", catalog=None, now=None):
         "severity": f["severity"],
         "severity_label": t["severity"].get(f["severity"], f["severity"]),
         "device": _device_label(h, t),
-        "port": t["whole_device"] if f["port"] is None else str(f["port"]),
+        "port": "-" if f["port"] is None else str(f["port"]),   # whole device: the problem name says so
         "problem": f"{title(f['code'])}\n{f['code']}",
         "evidence": _clean(f.get("evidence"), MAX_EVIDENCE),
     } for h, f in all_findings[:MAX_PROBLEM_ROWS]]
@@ -395,10 +395,6 @@ def render_pdf(data, font="auto"):
     # --- score box: number, label and sentence (colour is never the only signal)
     top = pdf.get_y()
     colour = RATING_STYLE[data["rating"]]
-    pdf.set_draw_color(*colour)
-    pdf.set_line_width(0.6)
-    pdf.rect(15, top, W, 24, round_corners=True, corner_radius=2)
-    pdf.set_line_width(0.2)
     pdf.set_xy(19, top + 3)
     pdf.font(8.5, color=MUTED)
     pdf.cell(50, 4, pdf.txt(t["score"]))
@@ -414,7 +410,14 @@ def render_pdf(data, font="auto"):
     pdf.multi_cell(W - 64, 4.6, pdf.txt(data["rating_text"]), new_x=XPos.LEFT, new_y=YPos.NEXT)
     pdf.font(9, color=MUTED)
     pdf.multi_cell(W - 64, 4.4, pdf.txt(data["summary"]), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-    pdf.set_y(top + 28)
+    # The border is drawn last, around whatever height the text took: wider
+    # fonts (DejaVu on Linux / in Docker) wrap more lines than Arial.
+    bottom = max(top + 24, pdf.get_y() + 3)
+    pdf.set_draw_color(*colour)
+    pdf.set_line_width(0.6)
+    pdf.rect(15, top, W, bottom - top, round_corners=True, corner_radius=2)
+    pdf.set_line_width(0.2)
+    pdf.set_y(bottom + 4)
 
     def heading(text):
         pdf.font(12, bold=True)

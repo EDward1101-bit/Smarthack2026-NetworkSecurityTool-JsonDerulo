@@ -11,6 +11,7 @@ export const TEXT = {
     router: "Router",
     network: "Network",
     notConnected: "Not connected to a network",
+    inDocker: "Running in Docker: checks scan files (live scans run outside Docker)",
 
     // menu
     menuStatus: "Status",
@@ -224,6 +225,7 @@ export const TEXT = {
     router: "Router",
     network: "Rețea",
     notConnected: "Nu ești conectat la nicio rețea",
+    inDocker: "Rulează în Docker: verifică fișiere de scanare (scanarea live se face în afara Docker)",
 
     menuStatus: "Stare",
     menuDevices: "Dispozitive",
