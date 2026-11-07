@@ -17,6 +17,11 @@ from netchecks.parser import MAX_SCAN_BYTES, parse_scan_file
 from netchecks.scanner import ScanError, run_scan
 
 
+# Everything the tool generates goes here: findings.csv, scores.csv and live scans
+# (output/scans/). The folder is gitignored, so results and raw scans are never committed.
+DEFAULT_OUT_DIR = "output"
+
+
 def _ip_key(ip):
     """Sort IPs numerically (192.168.1.9 before 192.168.1.10); odd values last."""
     try:
@@ -30,7 +35,7 @@ def finding_sort_key(f):
     return (f.file, _ip_key(f.ip), -1 if f.port is None else f.port, f.code)
 
 
-def export_folder(folder_path, out_dir="."):
+def export_folder(folder_path, out_dir=DEFAULT_OUT_DIR):
     try:
         names = sorted(os.listdir(folder_path))
     except OSError as e:
@@ -44,7 +49,7 @@ def export_folder(folder_path, out_dir="."):
     export_files([os.path.join(folder_path, n) for n in xml_files], out_dir)
 
 
-def export_files(paths, out_dir="."):
+def export_files(paths, out_dir=DEFAULT_OUT_DIR):
     """Parse each scan file and write findings.csv / scores.csv into out_dir."""
     findings = []
     scores_data = []
@@ -68,21 +73,23 @@ def export_files(paths, out_dir="."):
     findings.sort(key=finding_sort_key)
 
     os.makedirs(out_dir, exist_ok=True)
+    findings_path = os.path.join(out_dir, "findings.csv")
+    scores_path = os.path.join(out_dir, "scores.csv")
     # UTF-8 always: a file name like "rețea_acasă.xml" must not crash the export
     # on Windows, where the default encoding cannot write "ț".
-    with open(os.path.join(out_dir, "findings.csv"), "w", newline="", encoding="utf-8") as f_csv:
+    with open(findings_path, "w", newline="", encoding="utf-8") as f_csv:
         writer = csv.writer(f_csv, lineterminator="\n")
         writer.writerow(["file", "ip", "port", "finding_code", "severity"])
         for f in findings:
             # UNKNOWN_DEVICE has no port -> empty column
             writer.writerow([f.file, f.ip, "" if f.port is None else f.port, f.code, f.severity])
 
-    with open(os.path.join(out_dir, "scores.csv"), "w", newline="", encoding="utf-8") as s_csv:
+    with open(scores_path, "w", newline="", encoding="utf-8") as s_csv:
         writer = csv.writer(s_csv, lineterminator="\n")
         writer.writerow(["file", "network_score"])
         writer.writerows(scores_data)
 
-    print(f"Exported findings.csv and scores.csv for {len(scores_data)} files.")
+    print(f"Exported {findings_path} and {scores_path} for {len(scores_data)} files.")
 
 
 # ---------------------------------------------------------------- history output
@@ -217,14 +224,16 @@ def run_history(action, args):
 def default_scan_out():
     """A new file per scan, inside the gitignored output/ folder (NFR-02)."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    return os.path.join("output", "scans", f"scan-{stamp}.xml")
+    return os.path.join(DEFAULT_OUT_DIR, "scans", f"scan-{stamp}.xml")
 
 
 def main():
     load_env_file()  # settings from <repo>/.env; variables already set in the shell win
     parser = argparse.ArgumentParser(description="Secure Networks Local Scanner")
     parser.add_argument("--export", help="Folder of XML scans to process and export to CSV")
-    parser.add_argument("--out-dir", default=".", help="Where to write findings.csv / scores.csv")
+    parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR,
+                        help="Where to write findings.csv / scores.csv "
+                             f"(default: {DEFAULT_OUT_DIR}/, gitignored)")
     parser.add_argument("--scan", nargs="?", const="", metavar="TARGET",
                         help="Live scan. TARGET = IP or subnet inside the connected network "
                              "(omit for the whole connected subnet, max /24)")

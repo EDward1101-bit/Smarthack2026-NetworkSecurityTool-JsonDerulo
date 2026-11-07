@@ -72,11 +72,13 @@ You can also upload your own `.xml` scan files on the same page.
 
 ### 2. Check a whole folder of scan files
 
-This is the command for the official test data. It reads every `.xml` file in a folder and writes `findings.csv` and `scores.csv`:
+This is the command for the official test data. It reads every `.xml` file in a folder and writes `output/findings.csv` and `output/scores.csv`:
 
 ```bash
-python -m netchecks --export validation_set --out-dir output
+python -m netchecks --export validation_set
 ```
+
+Everything the tool generates goes into `output/` (gitignored): these two files, and the raw XML of live scans in `output/scans/`. A live scan also writes its own `findings.csv` / `scores.csv` there. Use `--out-dir FOLDER` to write the CSVs somewhere else.
 
 A broken or unreadable file doesn't stop anything. It gets `ERROR` in `scores.csv` and the other files are checked as normal. The same results appear in the web page under **Check a scan file** → **Show all rows**.
 
