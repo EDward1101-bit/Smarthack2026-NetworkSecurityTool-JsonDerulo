@@ -94,11 +94,16 @@ export default function App() {
   }, [step]);
 
   // A finished live scan joins the checked files, like an uploaded file (and is in the history).
+  // On the Check step (or with nothing on screen yet) it becomes the scan shown, so the
+  // speedometer moves to the new score. Elsewhere it does not pull the page away from you.
+  const stepRef = useRef(step);
+  stepRef.current = step;
   const finishedFile = scanJob.job && scanJob.job.state === "done" && scanJob.job.result ? scanJob.job.result.file : null;
   useEffect(() => {
     if (finishedFile) {
       const result = scanJob.job.result;
       setResults((old) => [...old.filter((r) => r.file !== result.file), result]);
+      setCurrentFile((shown) => (stepRef.current === "check" || !shown ? result.file : shown));
       refreshHistory();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,24 +145,6 @@ export default function App() {
     const index = ordered.findIndex((f) => findingKey(f) === key);
     setFixIndex(Math.max(0, index));
     setStep("fix");
-  }
-
-  // Go to a step and scroll to one of its sections (used by the cards on the Check step).
-  function goToSection(toStep, elementId) {
-    if (NEEDS_SCAN.includes(toStep) && !scan) {
-      return;
-    }
-    setStep(toStep);
-    setTimeout(() => {
-      const element = document.getElementById(elementId);
-      if (element) {
-        // Stop just under the bars that stay at the top of the screen.
-        const nav = document.querySelector("nav[aria-label]");
-        const covered = nav ? nav.getBoundingClientRect().bottom : 0;
-        const top = element.getBoundingClientRect().top + window.scrollY - covered - 16;
-        window.scrollTo({ top, behavior: "smooth" });
-      }
-    }, 80);
   }
 
   function showDevice(ip) {
@@ -228,7 +215,7 @@ export default function App() {
   const app = {
     t, lang, scan, ordered, results, explanations, network, localIp, history, historyError, refreshHistory,
     scanJob, step, goStep, addResults, showFile, openFix, fixIndex, setFixIndex, progress, setStatus, toggleTick,
-    plannedScore, openDevice, setOpenDevice, showDevice, goToSection, ask, asking, conversation, assistantInfo, fixFirstShown,
+    plannedScore, openDevice, setOpenDevice, showDevice, ask, asking, conversation, assistantInfo, fixFirstShown,
     openAsk: () => setAskOpen(true), openScan, openPrivacy: () => setPrivacyOpen(true),
   };
 

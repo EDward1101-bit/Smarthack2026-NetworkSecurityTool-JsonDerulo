@@ -1,169 +1,176 @@
-// Step 1: start a check. Either scan the network this computer is on (FR-01, FR-02),
-// or open nmap scan files / practice files (FR-05). Also lists every file checked so far,
-// with the same rows as findings.csv and scores.csv (FR-15 in the UI).
+// Step 1: start a check. A speedometer shows the score of the latest check; the big
+// button under it scans the network this computer is on (FR-01, FR-02), next to the
+// network's details. Scan files and practice files can be opened too (FR-05), and every
+// file checked so far is listed with the same rows as findings.csv / scores.csv (FR-15).
 import { useEffect, useState } from "react";
-import {
-  ArrowDown, ArrowRight, CircleCheck, CircleX, DoorOpen, FileUp, FlaskConical, ListChecks, Lock, MonitorSmartphone, Radar,
-  Router, Upload, Wifi, WifiOff,
-} from "lucide-react";
+import { ArrowRight, CircleCheck, CircleX, FlaskConical, Lock, Radar, Router, Upload, Wifi, WifiOff } from "lucide-react";
 import { analyseExample, analyseFiles, getExamples } from "../api.js";
 import { useApp } from "../context.js";
 import { formatDateTime } from "../format.js";
-import ScanPanel from "../components/ScanPanel.jsx";
+import ScoreGauge from "../components/ScoreGauge.jsx";
 import { Callout, Disclosure, SectionTitle, Spinner } from "../ui.jsx";
 
 export default function CheckStep() {
-  const { t, lang, history, scan, goStep, goToSection, showDevice } = useApp();
-
-  // Each card leads to the part of the page that answers it. Before any check,
-  // they lead down to where a check starts.
-  const doorsDevice = scan && (scan.devices.find((d) => d.open_ports && d.open_ports.length) || scan.devices[0]);
-  const looks = [
-    {
-      Icon: MonitorSmartphone, title: t.lookConnectedTitle, text: t.lookConnectedText, where: t.linkResults,
-      go: () => goToSection("results", "devices-title"),
-    },
-    {
-      Icon: DoorOpen, title: t.lookDoorsTitle, text: t.lookDoorsText, where: t.linkResults,
-      go: () => (doorsDevice ? showDevice(doorsDevice.ip) : goToSection("results", "devices-title")),
-    },
-    { Icon: ListChecks, title: t.lookFixTitle, text: t.lookFixText, where: t.linkFix, go: () => goStep("fix") },
-  ];
-
-  function startBelow() {
-    const start = document.getElementById("start-check");
-    if (start) {
-      start.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  // The most recent check saved on this computer, if any.
-  const last = history && history.scans.length
-    ? [...history.scans].sort((a, b) => a.imported_at.localeCompare(b.imported_at)).pop()
-    : null;
+  const { t } = useApp();
 
   return (
     <>
       <h1 className="text-balance text-center text-3xl font-bold md:text-5xl">{t.checkTitle}</h1>
       <p className="mx-auto mt-3 max-w-2xl text-pretty text-center text-xl">{t.checkIntro}</p>
-
-      <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-        {looks.map(({ Icon, title, text, where, go }) => (
-          <li key={title}>
-            <button
-              type="button"
-              onClick={scan ? go : startBelow}
-              className="card group flex h-full w-full flex-col items-center p-5 text-center transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard active:translate-x-0 active:translate-y-0 active:shadow-none"
-            >
-              <span className="icon-tile">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="mt-3 block text-lg font-bold leading-tight">{title}</span>
-              <span className="mt-1 block flex-1 text-base">{text}</span>
-              <span className="mt-3 flex items-center gap-1 text-base font-bold underline decoration-2 underline-offset-4">
-                {scan ? where : t.linkStartFirst}
-                {scan ? (
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                ) : (
-                  <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
-                )}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {last && (
-        <p className="mt-5 text-center text-base text-zinc-700">
-          {t.lastCheck(formatDateTime(last.imported_at, lang), last.score)}
-        </p>
-      )}
-
-      <div id="start-check" className="mt-10 grid scroll-mt-28 items-start gap-6 lg:grid-cols-2">
-        <LiveScanCard />
-        <FilesCard />
-      </div>
-
+      <ScoreCard />
+      <FilesSection />
       <CheckedFiles />
     </>
   );
 }
 
-// ---------- scan the network this computer is on ----------
-function LiveScanCard() {
-  const { t, network, scanJob, showFile } = useApp();
-  const target = scanJob.info && scanJob.info.network;
+// ---------- the score of the latest check, the scan button and the network ----------
+function ScoreCard() {
+  const { t, lang, scan, history, scanJob, openScan, goStep } = useApp();
+
+  // What the speedometer shows: the scan on screen, else the newest saved check.
+  let shown = null;
+  if (scan) {
+    const saved = history && history.scans.find((s) => s.scan_id === scan.scan_id);
+    shown = { score: scan.score, file: scan.file, date: saved ? saved.imported_at : null, onScreen: true };
+  } else if (history && history.scans.length) {
+    const last = [...history.scans].sort((a, b) => a.imported_at.localeCompare(b.imported_at)).pop();
+    shown = { score: last.score, file: last.source_file, date: last.imported_at, onScreen: false };
+  }
+
+  const job = scanJob.job;
+  const running = scanJob.running;
 
   return (
-    <section className="card p-5 shadow-hard md:p-6" aria-labelledby="live-title">
-      <div className="flex items-center gap-3">
-        <span className="icon-tile">
-          <Radar className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <h2 id="live-title" className="text-2xl font-bold">
-          {t.liveTitle}
-        </h2>
+    <section className="card mx-auto mt-8 max-w-3xl p-5 text-center shadow-hard-lg md:p-8" aria-labelledby="gauge-title">
+      <h2 id="gauge-title" className="text-base font-bold uppercase tracking-wide">
+        {t.gaugeTitle}
+      </h2>
+      <div className="mt-4">
+        <ScoreGauge score={shown ? shown.score : null} t={t} />
       </div>
 
-      <div className="mt-5 rounded-2xl border-[3px] border-black p-4">
-        {network === null && (
-          <p className="flex items-center gap-2">
-            <Spinner /> {t.loading}
-          </p>
+      <p className="mx-auto mt-4 max-w-md text-base">
+        {shown ? (
+          <>
+            {shown.date && <span className="block font-semibold">{t.lastUpdate(formatDateTime(shown.date, lang))}</span>}
+            <span className="block break-all font-mono">{shown.file}</span>
+          </>
+        ) : (
+          t.gaugeEmpty
         )}
-        {network && network.error && (
-          <div className="flex gap-3">
-            <WifiOff className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-bold">{t.notConnected}</p>
-              <p className="mt-1 text-base">{t.notConnectedText}</p>
+      </p>
+
+      <div className="mt-6 flex flex-col items-center gap-3">
+        <button type="button" className="btn btn-primary whitespace-nowrap px-6 py-4 text-lg sm:px-8 sm:text-xl" onClick={openScan} aria-haspopup="dialog">
+          {running ? <Spinner className="h-6 w-6" /> : <Radar className="h-6 w-6" aria-hidden="true" />}
+          {running ? t.scanning(job.percent) : t.scanStart}
+        </button>
+
+        {running && (
+          <div className="w-full max-w-sm">
+            <div
+              className="h-4 overflow-hidden rounded-full border-[3px] border-black bg-white"
+              role="progressbar"
+              aria-label={t.scanProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={job.percent}
+            >
+              <div
+                className="progress-stripes h-full animate-stripes bg-sun transition-[width] duration-700"
+                style={{ width: `${Math.max(job.percent, 4)}%` }}
+              />
             </div>
+            <p className="mt-2 text-base" aria-live="polite">
+              {t.scanStages[job.stage] || t.scanStages.tcp}
+            </p>
           </div>
         )}
-        {network && !network.error && (
-          <>
-            <p className="flex items-center gap-2 font-bold">
-              <Wifi className="h-6 w-6" aria-hidden="true" />
-              {t.networkFound}
-            </p>
-            <dl className="mt-3 grid grid-cols-1 gap-x-4 sm:grid-cols-[auto,minmax(0,1fr)] sm:gap-y-2 [&>dd]:mb-2 [&>dd]:break-words sm:[&>dd]:mb-0">
-              <dt>{t.connection}</dt>
-              <dd className="font-bold">{network.interface || "-"}</dd>
-              <dt>{t.thisComputer}</dt>
-              <dd className="font-mono font-bold">{network.ip}</dd>
-              <dt>{t.addresses}</dt>
-              <dd className="font-mono font-bold">
-                {target ? target.target : network.subnet}
-                {target && (
-                  <span className="font-sans font-normal">
-                    {" "}
-                    ({target.addresses} {t.scanAddresses})
-                  </span>
-                )}
-              </dd>
-              <dt className="flex items-center gap-1.5">
-                <Router className="h-4 w-4" aria-hidden="true" />
-                {t.router}
-              </dt>
-              <dd className="font-mono font-bold">{network.gateway || "-"}</dd>
-            </dl>
-          </>
+        {job && job.state === "error" && (
+          <p className="flex items-center gap-2 text-base font-semibold" role="alert">
+            <CircleX className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t.scanFailed} {job.message}
+          </p>
         )}
-        <p className="mt-4 flex gap-2 border-t-2 border-dashed border-black pt-3 text-base">
-          <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          {t.onlyThisNetwork}
-        </p>
+
+        {shown && (
+          <button type="button" className="link text-base" onClick={() => goStep(shown.onScreen ? "results" : "progress")}>
+            {shown.onScreen ? t.seeResults : t.seeProgress}
+            <ArrowRight className="ml-1 inline h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <div className="mt-5">
-        <ScanPanel scanJob={scanJob} t={t} showNetwork={false} onShowResults={(file) => showFile(file)} />
-      </div>
+      <NetworkStats />
     </section>
   );
 }
 
+// ---------- FR-01: the network this computer is on (found without any input) ----------
+function NetworkStats() {
+  const { t, network, scanJob } = useApp();
+  const target = scanJob.info && scanJob.info.network;
+
+  return (
+    <div className="mt-8 border-t-[3px] border-dashed border-black pt-6">
+      {network === null && (
+        <p className="flex items-center justify-center gap-2">
+          <Spinner /> {t.loading}
+        </p>
+      )}
+      {network && network.error && (
+        <div className="flex flex-col items-center gap-1">
+          <WifiOff className="h-7 w-7" aria-hidden="true" />
+          <p className="font-bold">{t.notConnected}</p>
+          <p className="text-base">{t.notConnectedText}</p>
+        </div>
+      )}
+      {network && !network.error && (
+        <>
+          <p className="flex items-center justify-center gap-2 font-bold">
+            <Wifi className="h-6 w-6" aria-hidden="true" />
+            {t.networkFound}
+          </p>
+          <dl className="mx-auto mt-4 grid max-w-xl grid-cols-1 gap-2 min-[420px]:grid-cols-2 min-[420px]:gap-3">
+            <Stat label={t.connection} value={network.interface || "-"} />
+            <Stat label={t.thisComputer} value={network.ip} mono />
+            <Stat
+              label={t.addresses}
+              value={target ? target.target : network.subnet}
+              note={target ? `${target.addresses} ${t.scanAddresses}` : null}
+              mono
+            />
+            <Stat label={t.router} value={network.gateway || "-"} mono icon={Router} />
+          </dl>
+        </>
+      )}
+      <p className="mx-auto mt-4 max-w-lg text-base">
+        <Lock className="mr-1.5 inline h-5 w-5 align-[-4px]" aria-hidden="true" />
+        {t.onlyThisNetwork}
+      </p>
+    </div>
+  );
+}
+
+// Narrow phones: one compact row "label ... value". Wider: a small tile.
+function Stat({ label, value, note, mono, icon: Icon }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-black bg-zinc-50 px-3 py-2 text-left min-[420px]:flex-col min-[420px]:justify-center min-[420px]:gap-0 min-[420px]:px-2 min-[420px]:py-3 min-[420px]:text-center">
+      <dt className="flex shrink-0 items-center gap-1 text-base">
+        {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+        {label}
+      </dt>
+      <dd className="min-w-0 text-right min-[420px]:mt-1 min-[420px]:text-center">
+        <span className={`block break-words font-bold min-[420px]:text-lg ${mono ? "font-mono" : ""}`}>{value}</span>
+        {note && <span className="block text-base">({note})</span>}
+      </dd>
+    </div>
+  );
+}
+
 // ---------- open scan files or practice files ----------
-function FilesCard() {
+function FilesSection() {
   const { t, addResults } = useApp();
   const [examples, setExamples] = useState([]);
   const [busy, setBusy] = useState(""); // "upload" or the name of the practice file being opened
@@ -204,93 +211,90 @@ function FilesCard() {
   }
 
   return (
-    <section className="card p-5 md:p-6" aria-labelledby="files-title">
-      <div className="flex items-center gap-3">
-        <span className="icon-tile bg-white">
-          <FileUp className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <h2 id="files-title" className="text-2xl font-bold">
-          {t.filesTitle}
-        </h2>
-      </div>
-      <p className="mt-3 text-base">{t.analyseIntro}</p>
+    <section className="mt-14" aria-labelledby="files-title">
+      <h2 id="files-title" className="text-center text-2xl font-bold">
+        {t.filesTitle}
+      </h2>
+      <p className="mx-auto mt-2 max-w-2xl text-center text-base">{t.analyseIntro}</p>
 
-      <label
-        className={`mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-[3px] border-dashed border-black p-6 text-center transition-colors focus-within:outline focus-within:outline-4 focus-within:outline-offset-2 focus-within:outline-blue-600 ${
-          dragging ? "bg-lemon" : "bg-zinc-50 hover:bg-lemon"
-        }`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          checkFiles(e.dataTransfer.files);
-        }}
-      >
-        <input
-          type="file"
-          accept=".xml"
-          multiple
-          className="sr-only"
-          disabled={busy !== ""}
-          onChange={(e) => {
-            checkFiles(e.target.files);
-            e.target.value = ""; // the same file can be chosen again
+      <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-2">
+        <label
+          className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-[3px] border-dashed border-black p-6 text-center transition-colors focus-within:outline focus-within:outline-4 focus-within:outline-offset-2 focus-within:outline-blue-600 ${
+            dragging ? "bg-lemon" : "bg-zinc-50 hover:bg-lemon"
+          }`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
           }}
-        />
-        {busy === "upload" ? <Spinner className="h-8 w-8" /> : <Upload className="h-8 w-8" aria-hidden="true" />}
-        <span className="font-bold">{busy === "upload" ? t.checking : t.dropHere}</span>
-        <span className="text-base">{t.or}</span>
-        <span className="btn btn-secondary btn-sm pointer-events-none">{t.chooseFiles}</span>
-      </label>
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            checkFiles(e.dataTransfer.files);
+          }}
+        >
+          <input
+            type="file"
+            accept=".xml"
+            multiple
+            className="sr-only"
+            disabled={busy !== ""}
+            onChange={(e) => {
+              checkFiles(e.target.files);
+              e.target.value = ""; // the same file can be chosen again
+            }}
+          />
+          {busy === "upload" ? <Spinner className="h-10 w-10" /> : <Upload className="h-10 w-10" aria-hidden="true" />}
+          <span className="text-lg font-bold">{busy === "upload" ? t.checking : t.dropHere}</span>
+          <span className="text-base">{t.or}</span>
+          <span className="btn btn-secondary btn-sm pointer-events-none">{t.chooseFiles}</span>
+        </label>
+
+        {examples.length > 0 && (
+          <div className="card p-5">
+            <h3 className="text-center text-lg font-bold">{t.examplesTitle}</h3>
+            <p className="text-center text-base">{t.examplesIntro}</p>
+            {["validation", "lab"].map((group) => {
+              const list = examples.filter((e) => e.group === group);
+              if (list.length === 0) {
+                return null;
+              }
+              return (
+                <div key={group} className="mt-4">
+                  <h4 className="flex items-center gap-1.5 text-base font-bold">
+                    <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                    {t.exampleGroups[group]}
+                  </h4>
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {list.map((e) => (
+                      <li key={e.name}>
+                        <button
+                          type="button"
+                          disabled={busy !== ""}
+                          onClick={() => openExample(e.name)}
+                          className="group flex w-full items-center justify-between gap-2 rounded-xl border-2 border-black bg-white px-3 py-2 text-left text-base transition-colors hover:bg-lemon disabled:opacity-50"
+                        >
+                          <span className="min-w-0 break-all font-mono font-semibold">{e.name}</span>
+                          <span className="flex shrink-0 items-center gap-1 font-bold">
+                            {busy === e.name ? <Spinner className="h-4 w-4" /> : null}
+                            <span className="sr-only">{t.open}</span>
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {error && (
-        <p className="mt-3 font-semibold" role="alert">
+        <p className="mt-3 text-center font-semibold" role="alert">
           {error}
         </p>
-      )}
-
-      {examples.length > 0 && (
-        <div className="mt-6">
-          <h3 className="text-lg font-bold">{t.examplesTitle}</h3>
-          <p className="text-base">{t.examplesIntro}</p>
-          {["validation", "lab"].map((group) => {
-            const list = examples.filter((e) => e.group === group);
-            if (list.length === 0) {
-              return null;
-            }
-            return (
-              <div key={group} className="mt-3">
-                <h4 className="flex items-center gap-1.5 text-base font-bold">
-                  <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                  {t.exampleGroups[group]}
-                </h4>
-                <ul className="mt-2 grid gap-2">
-                  {list.map((e) => (
-                    <li key={e.name}>
-                      <button
-                        type="button"
-                        disabled={busy !== ""}
-                        onClick={() => openExample(e.name)}
-                        className="group flex w-full items-center justify-between gap-2 rounded-xl border-2 border-black bg-white px-3 py-2 text-left text-base transition-colors hover:bg-lemon disabled:opacity-50"
-                      >
-                        <span className="min-w-0 break-all font-mono font-semibold">{e.name}</span>
-                        <span className="flex shrink-0 items-center gap-1 font-bold">
-                          {busy === e.name ? <Spinner className="h-4 w-4" /> : null}
-                          {t.open}
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
       )}
     </section>
   );

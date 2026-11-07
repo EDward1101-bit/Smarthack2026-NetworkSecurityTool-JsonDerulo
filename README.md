@@ -60,7 +60,7 @@ python run.py --scan --confirm            # same as: python -m netchecks --scan 
 
 The page walks you through four steps, shown as tabs under the yellow bar: **Check → Results → Fix → Progress**.
 
-1. **Check.** Scan the network you're on (tick *"This is my own network"*, then **Check my network**), or open scan files: drop `.xml` files on the box, or press **Open** next to a **Practice file** (a few imaginary homes and two real scans from our own lab). Every file you open is listed under **Checked files**, with its score (or `ERROR`).
+1. **Check.** A speedometer shows your network's score from the latest check, with when it was last updated. Under it, **Check my network** scans the network you're on (a window shows what will be scanned; tick *"This is my own network"* to start), next to your network's details: connection, this computer's address, the address range and the router. Further down you can open scan files: drop `.xml` files on the box, or pick a **Practice file** (a few imaginary homes and two real scans from our own lab). Every file you open is listed under **Checked files**, with its score (or `ERROR`).
 2. **Results** answers the two questions that matter:
    - *How safe is this network?* The score, on a red / yellow / green bar.
    - *What do I fix first?* The **Fix this first** window pops up by itself: the most dangerous device, its worst problem and the first step. The **What should I fix first?** button under the score opens it again.
@@ -69,7 +69,7 @@ The page walks you through four steps, shown as tabs under the yellow bar: **Che
 3. **Fix** goes through the problems one at a time, the most important first: what it means, what you'll need, and 1 to 5 steps you can tick off. Each problem also has Windows, macOS and Linux click-by-click steps and the technical details for your IT person. When a problem is on the computer you're using, **Fix it with one command on this computer** shows the matching firewall command to copy. NetCheck never runs commands in the browser; you run the copied command yourself. Routers, cameras, printers and other appliances must still be changed in their own settings page.
 4. **Progress** shows the score over time, what changed since the previous check (problems fixed, new devices, ports opened or closed) and lets you **Compare any two checks**.
 
-At the top of every page: **EN / RO**, **Ask a question** and **Scan now**. The three cards at the top of **Check** lead straight to the answers: what is connected and which doors are open (**Results**), and what to do (**Fix**).
+At the top of every page: **EN / RO**, **Ask a question** and **Scan now**.
 
 ### 2. Check a whole folder of scan files
 
@@ -107,7 +107,7 @@ It checks nmap's top 1,000 TCP ports plus UDP 53, 123, 161, 1900 and 5353, at no
 
 #### From the web page: "Scan now"
 
-The **Scan now** button at the top of the page (and step 1, **Check**) scans the whole network you're connected to, with a progress bar. It shows the network first and only starts after you tick *"This is my own network and I'm allowed to check it"* and press **Check my network** (the page's version of `--confirm`); the guardrail and `NETCHECK_ALLOWLIST` apply exactly as in the terminal. You can close the window while it runs and open it again to see the progress. The result is saved in your history like any other scan, so the page shows what changed since the last one, for example a phone that just joined.
+The **Scan now** button at the top of the page (and **Check my network** under the speedometer in step 1) scans the whole network you're connected to, with a progress bar. It shows the network first and only starts after you tick *"This is my own network and I'm allowed to check it"* and press **Check my network** (the page's version of `--confirm`); the guardrail and `NETCHECK_ALLOWLIST` apply exactly as in the terminal. You can close the window while it runs and open it again to see the progress. The result is saved in your history like any other scan, so the page shows what changed since the last one, for example a phone that just joined.
 
 The page runs as a normal user and never asks for your password, so nmap needs a **one-time permission** to send the raw packets a full scan uses (UDP ports, finding devices). On Linux, run once:
 
