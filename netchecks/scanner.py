@@ -21,7 +21,7 @@ from typing import NamedTuple
 
 from netchecks.guardrail import GuardrailError, check_target
 
-PORTS = "T:21,1883,2323,6379,8080,U:53,123,161,1900,5353"
+PORTS = "T:1-1024,U:53,123,161,1900,5353"
 IS_WINDOWS = platform.system() == "Windows"
 
 
