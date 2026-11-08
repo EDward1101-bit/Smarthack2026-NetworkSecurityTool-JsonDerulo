@@ -287,6 +287,22 @@ The seven live checks from the brief, in order:
 | 5 | Broken file | Open `V7_broken.xml` in **Check** (or drop `validation_set/V7_broken.xml`): `ERROR` and a clear message, no crash |
 | 6 | History before/after | Open `lab_before.xml`, then `lab_after.xml` from **Practice files**, then go to **Progress**: the chart and "What changed" show 20 → 70 and the 3 fixed problems |
 | 7 | No secrets | `gitleaks git --redact -v` |
+| + | Masked MACs (one of the five yes/no security checks) | Open `V2_smart_home.xml` from **Practice files**, go to **Results** and tap any device: the MAC shows as `XX:XX:XX` after the maker part. Every MAC in the PDF report and the CSVs is masked the same way. (Our lab scans have no MACs, because the target was a laptop scanned over the hotspot.) |
+
+---
+
+## What NetCheck can't do (yet)
+
+We'd rather tell you than have you find out:
+
+- **It only knows what nmap tells it.** The rules go by the service name nmap reports, as the challenge rules require. A bug in nmap's service detection names the Mosquitto broker in our lab `mosquitto version 1.6.15` instead of `mqtt`, so it isn't flagged as `MQTT_EXPOSED`. Special-casing it would break the rules, so we don't.
+- **Live scans check the top 1,000 TCP ports plus UDP 53, 123, 161, 1900 and 5353.** A service on any other port isn't seen. Scans are also capped at 256 addresses (a /24).
+- **The device type is a guess.** A device with few open ports and no name often shows as "unknown". The page always says why it guessed what it did.
+- **The one-command fix is only for the computer you're using.** Routers, cameras and printers have to be changed in their own settings pages, and NetCheck never runs a command for you.
+- **It doesn't try passwords or log in to anything.** It can tell you a login page has no encryption, but not whether its password is weak.
+- **A device with no name can look new after a change.** NetCheck recognises a device across scans by its MAC, name, IP, maker and open ports, so a phone that changes its random MAC and its IP is still recognised by its name. A phone that has no name in the scan and changes both its MAC and its IP leaves nothing to recognise, so the history shows it as a new device.
+
+The one-page technical summary (lab setup, architecture, assumptions, limitations, LLM use) is in [`docs/TECHNICAL_SUMMARY.md`](docs/TECHNICAL_SUMMARY.md).
 
 ---
 

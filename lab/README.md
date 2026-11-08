@@ -25,6 +25,10 @@ Without `LAB_IP`, ports bind to 127.0.0.1 only (safe default, but not visible on
 
 Expected score for this host: 100 - (20 + 10 + 10 + 20 + 10 + 20) = 10.
 
+In our real scan (`tests/fixtures/lab/lab_before.xml`) a bug in nmap's service detection names
+the Mosquitto service `mosquitto version 1.6.15` instead of `mqtt`. The rules must follow nmap's
+service name, so MQTT_EXPOSED is not reported and the measured score is 20.
+
 ## Scan (from another laptop on the hotspot, as admin, from the repo root)
 
 The tool's guardrail checks the target, runs nmap, saves the XML and adds the scan
@@ -42,7 +46,7 @@ python -m netchecks --scan <LAB_IP> --confirm --scan-out tests/fixtures/lab/lab_
 ```
 
 The second scan prints the diff against the first one. Resolves TELNET_OPEN,
-FTP_CLEARTEXT and OUTDATED_SERVICE; score goes 10 -> 60. Show it again any time with
+FTP_CLEARTEXT and OUTDATED_SERVICE; score goes 10 -> 60 as designed (20 -> 70 in our real scans). Show it again any time with
 `python -m netchecks --history diff --network lab`.
 
 ## Stop
