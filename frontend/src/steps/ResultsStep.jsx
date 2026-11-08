@@ -10,7 +10,7 @@ import { useApp } from "../context.js";
 import { useCountUp } from "../hooks.js";
 import { PROBLEM_TITLES } from "../text.js";
 import {
-  countBySeverity, deviceLabel, deviceName, deviceTypeLabel, deviceTypeReason, findingKey, scoreRating, SEVERITIES,
+  countBySeverity, deviceLabel, deviceName, deviceTypeLabel, deviceTypeReason, findingKey, scoreRating,
   worstSeverity,
 } from "../format.js";
 import { ViewingBar } from "../components/Shell.jsx";
@@ -139,16 +139,6 @@ function ScoreHero({ onOpenFixFirst }) {
       </p>
 
       <FixFirstTeaser onOpen={onOpenFixFirst} />
-
-      <ul className="mt-6 flex flex-wrap justify-center gap-2">
-        {SEVERITIES.map((level) => (
-          <li key={level}>
-            <SeverityChip severity={level} t={t} className={counts[level] === 0 ? "opacity-60" : ""}>
-              : {counts[level]}
-            </SeverityChip>
-          </li>
-        ))}
-      </ul>
 
       <Disclosure className="mx-auto mt-4 max-w-xl" summaryClassName="justify-center" summary={t.scoreHelpTitle}>
         <p className="mt-2 text-pretty text-base">{t.scoreHelpText}</p>

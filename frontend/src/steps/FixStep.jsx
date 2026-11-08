@@ -3,7 +3,8 @@
 // the one-command fix when the problem is on this computer, and the evidence (FR-06).
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Backpack, Check, Circle, CircleCheck, CircleDashed, PartyPopper, Terminal, Undo2,
+  ArrowLeft, ArrowRight, Backpack, Check, ChevronDown, Circle, CircleCheck, CircleDashed, ListChecks, PartyPopper,
+  Terminal, Undo2,
 } from "lucide-react";
 import { useApp } from "../context.js";
 import { PROBLEM_TITLES } from "../text.js";
@@ -205,11 +206,14 @@ function Problem({ finding, headingRef, system, setSystem }) {
             </Callout>
           )}
 
-          <CommandFix finding={finding} text={text} system={system} setSystem={setSystem} />
-
           {text.osFixes && (
-            <Disclosure className="mt-6" summary={t.stepsPerSystem}>
-              <div className="mt-3 rounded-2xl border-[3px] border-black p-4">
+            <details className="group mt-6 overflow-hidden rounded-2xl border-[3px] border-black bg-sun shadow-hard">
+              <summary className="flex cursor-pointer items-center gap-3 p-4 text-lg font-bold">
+                <ListChecks className="h-6 w-6 shrink-0" aria-hidden="true" />
+                <span className="flex-1">{t.stepsPerSystem}</span>
+                <ChevronDown className="h-6 w-6 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="border-t-[3px] border-black bg-white p-4">
                 <SystemTabs system={system} setSystem={setSystem} />
                 <ol className="mt-4 list-decimal space-y-2 pl-6">
                   {text.osFixes[system][lang].map((step) => (
@@ -219,8 +223,10 @@ function Problem({ finding, headingRef, system, setSystem }) {
                   ))}
                 </ol>
               </div>
-            </Disclosure>
+            </details>
           )}
+
+          <CommandFix finding={finding} text={text} system={system} setSystem={setSystem} />
         </>
       )}
 
