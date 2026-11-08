@@ -24,6 +24,7 @@ scanner.py ◄─ guardrail.py             └─► web/app.py (FastAPI, 127.0.
 - **Python 3.10+.** We use `defusedxml` for parsing, FastAPI and uvicorn for the local web server, `fpdf2` for the PDF report and SQLite for history.
 - **Front end:** React 18, Vite and Tailwind. `python run.py` sets up and starts everything.
 - **Findings and score:** Fixed rules in `parser.py` that follow the official catalog. The score is 100 minus the points, never below 0. Same input, same output.
+- **Standards:** Every finding is mapped to CIS Controls v8 safeguards and the OWASP IoT Top 10 (2018), and the page shows these under "Technical details". The mapping is only a label: it is not in the CSVs and never affects findings or the score.
 - **Guardrail:** Live scans must target the connected subnet and a private address range, cover at most a /24, and fall inside `NETCHECK_ALLOWLIST` if that is set. They also need `--confirm`. Public IPs are always refused.
 - **Least privilege:** Only nmap gets raw-socket rights, through `setcap` on Linux or an admin terminal on Windows. The analyser, the web server and history run as a normal user.
 - **History:** Devices are recognised across scans by weighing several signals: a salted MAC hash, hostname, IP, vendor and open services. This only affects the history and never changes findings or the network score.

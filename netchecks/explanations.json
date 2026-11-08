@@ -132,6 +132,17 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.6",
+                "4.8",
+                "3.10"
+            ],
+            "owasp": [
+                "I2",
+                "I7"
+            ]
         }
     },
     "RDP_EXPOSED": {
@@ -267,6 +278,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.8",
+                "4.5"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "VNC_EXPOSED": {
@@ -394,6 +414,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.8",
+                "4.5"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "DB_EXPOSED": {
@@ -529,6 +558,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "3.3",
+                "4.8"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "CAMERA_STREAM_EXPOSED": {
@@ -664,6 +702,16 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "3.3",
+                "4.8"
+            ],
+            "owasp": [
+                "I2",
+                "I6"
+            ]
         }
     },
     "OUTDATED_SERVICE": {
@@ -799,6 +847,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "2.2",
+                "7.4"
+            ],
+            "owasp": [
+                "I5"
+            ]
         }
     },
     "FTP_CLEARTEXT": {
@@ -934,6 +991,16 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "3.10",
+                "4.8"
+            ],
+            "owasp": [
+                "I2",
+                "I7"
+            ]
         }
     },
     "HTTP_ADMIN_CLEARTEXT": {
@@ -1069,6 +1136,16 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.6",
+                "3.10"
+            ],
+            "owasp": [
+                "I3",
+                "I7"
+            ]
         }
     },
     "SMB_EXPOSED": {
@@ -1196,6 +1273,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.8",
+                "4.5"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "MQTT_EXPOSED": {
@@ -1331,6 +1417,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "3.3",
+                "4.8"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "UPNP_EXPOSED": {
@@ -1466,6 +1561,16 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.2",
+                "4.8"
+            ],
+            "owasp": [
+                "I9",
+                "I2"
+            ]
         }
     },
     "SNMP_EXPOSED": {
@@ -1601,6 +1706,16 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.6",
+                "4.8"
+            ],
+            "owasp": [
+                "I2",
+                "I9"
+            ]
         }
     },
     "PRINTER_RAW_EXPOSED": {
@@ -1736,6 +1851,14 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.8"
+            ],
+            "owasp": [
+                "I2"
+            ]
         }
     },
     "UNKNOWN_DEVICE": {
@@ -1863,6 +1986,15 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "1.1",
+                "1.2"
+            ],
+            "owasp": [
+                "I8"
+            ]
         }
     },
     "SSH_OPEN": {
@@ -1982,6 +2114,12 @@
             "windows": "Remove-NetFirewallRule -DisplayName \"NetCheck block <PORT> TCP\",\"NetCheck block <PORT> UDP\"",
             "macos": "sudo pfctl -a com.apple/netcheck-<PORT> -F rules",
             "linux": "for protocol in tcp udp; do sudo iptables -D INPUT -p $protocol --dport <PORT> -j DROP; done"
+        },
+        "references": {
+            "cis": [
+                "4.6"
+            ],
+            "owasp": []
         }
     }
 }

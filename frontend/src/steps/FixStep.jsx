@@ -242,6 +242,25 @@ function Problem({ finding, headingRef, system, setSystem }) {
           <dd className="font-mono">{finding.severity}</dd>
           <dt className="font-semibold">{t.points}</dt>
           <dd className="font-mono">−{finding.points}</dd>
+          {text?.references && (
+            <>
+              <dt className="font-semibold">{t.standards}</dt>
+              <dd>
+                <ul className="space-y-1">
+                  {text.references.cis.map((id) => (
+                    <li key={`cis-${id}`}>
+                      <span className="font-mono">CIS Controls v8 {id}</span>: {t.cisNames[id] || id}
+                    </li>
+                  ))}
+                  {text.references.owasp.map((id) => (
+                    <li key={`owasp-${id}`}>
+                      <span className="font-mono">OWASP IoT Top 10 {id}</span>: {t.owaspNames[id] || id}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
           <dt className="font-semibold">{t.evidence}</dt>
           {/* Text from the scan file is untrusted; React shows it as plain text, never as HTML. */}
           <dd className="break-all font-mono">{finding.evidence}</dd>

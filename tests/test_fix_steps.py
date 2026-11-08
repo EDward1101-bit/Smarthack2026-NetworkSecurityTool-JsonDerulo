@@ -94,3 +94,34 @@ class CommandTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReferencesTest(unittest.TestCase):
+    """Bonus: every finding maps to CIS Controls v8 / OWASP IoT Top 10 (2018), and the
+    page has a plain-language name for every reference, in English and Romanian."""
+
+    CIS = {"1.1", "1.2", "2.2", "3.3", "3.10", "4.2", "4.5", "4.6", "4.8", "7.4"}
+    OWASP = {f"I{n}" for n in range(1, 11)}
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, "frontend", "src", "text.js"), encoding="utf-8") as f:
+            cls.text_js = f.read()
+
+    def test_every_finding_has_references(self):
+        for code, entry in CATALOG.items():
+            with self.subTest(code=code):
+                refs = entry["references"]
+                self.assertTrue(refs["cis"], f"{code}: no CIS reference")
+                self.assertLessEqual(set(refs["cis"]), self.CIS)
+                self.assertLessEqual(set(refs["owasp"]), self.OWASP)
+
+    def test_every_reference_has_a_name_in_both_languages(self):
+        used = set()
+        for entry in CATALOG.values():
+            used |= {f'"{i}":' for i in entry["references"]["cis"]}
+            used |= {f"{i}:" for i in entry["references"]["owasp"]}
+        for key in used:
+            with self.subTest(key=key):
+                count = len(re.findall(rf'(?<![\w."]){re.escape(key)}', self.text_js))
+                self.assertEqual(count, 2, f"{key} needs one English and one Romanian name in text.js")

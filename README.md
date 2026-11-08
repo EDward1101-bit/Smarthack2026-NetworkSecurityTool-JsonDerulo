@@ -185,23 +185,25 @@ ERROR: target refused: 8.8.8.8/32 is outside the network we are connected to (17
 
 NetCheck follows the official finding catalog to the letter. It looks only at ports nmap reports as `open`, and decides by the **service name nmap saw**, not by the port number. A Telnet server on port 2323 is still Telnet. A database on 6380 is still a database. HTTPS on 8443 is not a plain-HTTP admin page.
 
-| Code | In plain words | Severity | Points |
-|---|---|---|---|
-| `TELNET_OPEN` | Old remote login, passwords travel unprotected | High | 20 |
-| `RDP_EXPOSED` | Remote Desktop can be reached | High | 20 |
-| `VNC_EXPOSED` | Screen sharing can be reached | High | 20 |
-| `DB_EXPOSED` | A database (MySQL, PostgreSQL, Redis, MongoDB) is reachable | High | 20 |
-| `CAMERA_STREAM_EXPOSED` | The camera's video stream is reachable | High | 20 |
-| `OUTDATED_SERVICE` | Old software with known security holes | High | 20 |
-| `FTP_CLEARTEXT` | Files sent without protection | Medium | 10 |
-| `HTTP_ADMIN_CLEARTEXT` | A login or settings page over plain HTTP | Medium | 10 |
-| `SMB_EXPOSED` | Windows file sharing is open (once per device) | Medium | 10 |
-| `MQTT_EXPOSED` | The smart-home message hub is open | Medium | 10 |
-| `UPNP_EXPOSED` | The device can open doors in your router by itself | Medium | 10 |
-| `SNMP_EXPOSED` | Device management protocol is open | Medium | 10 |
-| `PRINTER_RAW_EXPOSED` | Anyone can send print jobs | Low | 5 |
-| `UNKNOWN_DEVICE` | A device with open ports that can't be identified | Low | 5 |
-| `SSH_OPEN` | Secure remote login, shown just so you know | Info | 0 |
+| Code | In plain words | Severity | Points | CIS Controls v8 | OWASP IoT Top 10 |
+|---|---|---|---|---|---|
+| `TELNET_OPEN` | Old remote login, passwords travel unprotected | High | 20 | 4.6, 4.8, 3.10 | I2, I7 |
+| `RDP_EXPOSED` | Remote Desktop can be reached | High | 20 | 4.8, 4.5 | I2 |
+| `VNC_EXPOSED` | Screen sharing can be reached | High | 20 | 4.8, 4.5 | I2 |
+| `DB_EXPOSED` | A database (MySQL, PostgreSQL, Redis, MongoDB) is reachable | High | 20 | 3.3, 4.8 | I2 |
+| `CAMERA_STREAM_EXPOSED` | The camera's video stream is reachable | High | 20 | 3.3, 4.8 | I2, I6 |
+| `OUTDATED_SERVICE` | Old software with known security holes | High | 20 | 2.2, 7.4 | I5 |
+| `FTP_CLEARTEXT` | Files sent without protection | Medium | 10 | 3.10, 4.8 | I2, I7 |
+| `HTTP_ADMIN_CLEARTEXT` | A login or settings page over plain HTTP | Medium | 10 | 4.6, 3.10 | I3, I7 |
+| `SMB_EXPOSED` | Windows file sharing is open (once per device) | Medium | 10 | 4.8, 4.5 | I2 |
+| `MQTT_EXPOSED` | The smart-home message hub is open | Medium | 10 | 3.3, 4.8 | I2 |
+| `UPNP_EXPOSED` | The device can open doors in your router by itself | Medium | 10 | 4.2, 4.8 | I9, I2 |
+| `SNMP_EXPOSED` | Device management protocol is open | Medium | 10 | 4.6, 4.8 | I2, I9 |
+| `PRINTER_RAW_EXPOSED` | Anyone can send print jobs | Low | 5 | 4.8 | I2 |
+| `UNKNOWN_DEVICE` | A device with open ports that can't be identified | Low | 5 | 1.1, 1.2 | I8 |
+| `SSH_OPEN` | Secure remote login, shown just so you know | Info | 0 | 4.6 | – |
+
+Each finding also points to the security standards it relates to: the safeguards of the [CIS Controls v8](https://www.cisecurity.org/controls/v8) and the [OWASP IoT Top 10 (2018)](https://owasp.org/www-project-internet-of-things/). The page shows them, with a plain-language name, under **Technical details for your IT person** on every problem. They are only labels: they never change findings, severities or the score, and they are not in the CSV files.
 
 "Outdated" means vsftpd 2.3.4, OpenSSH below 7.4, Apache httpd 2.2 or older, IIS 7.5 or older, or Samba 3 or older.
 
