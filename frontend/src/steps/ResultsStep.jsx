@@ -25,21 +25,18 @@ const RATING_STYLE = {
 };
 
 export default function ResultsStep() {
-  const { t, scan, goStep, ordered, fixFirstShown } = useApp();
+  const { t, scan, goStep, ordered } = useApp();
   const [fixFirstOpen, setFixFirstOpen] = useState(false);
 
-  // "Fix this first" pops up by itself the first time a scan's results are shown,
-  // just after the score has counted up. The button under the score opens it again.
+  // "Fix this first" pops up by itself every time the results are shown, just after
+  // the score has counted up. The button under the score opens it again.
   useEffect(() => {
-    if (!scan.fix_first || fixFirstShown.has(scan.file)) {
+    if (!scan.fix_first) {
       return undefined;
     }
-    const timer = setTimeout(() => {
-      fixFirstShown.add(scan.file);
-      setFixFirstOpen(true);
-    }, 900);
+    const timer = setTimeout(() => setFixFirstOpen(true), 900);
     return () => clearTimeout(timer);
-  }, [scan, fixFirstShown]);
+  }, [scan]);
 
   return (
     <>
@@ -230,8 +227,8 @@ function FixFirstDialog({ open, onClose }) {
         </div>
 
         <div className="p-5 text-center md:p-6">
-          <p className="text-base font-semibold">{t.fixFirstIntro}</p>
-          <div className="mt-2 inline-flex max-w-full items-center gap-3 text-left">
+          <p className="text-xl font-bold">{t.fixFirstIntro}</p>
+          <div className="mt-3 inline-flex max-w-full items-center gap-3 text-left">
             <span className="icon-tile h-14 w-14 bg-white">
               <DeviceIcon device={device} className="h-8 w-8" />
             </span>

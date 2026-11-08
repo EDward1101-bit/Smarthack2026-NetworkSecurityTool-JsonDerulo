@@ -38,7 +38,6 @@ export default function App() {
   const [assistantInfo, setAssistantInfo] = useState(null); // { ai_available, presets }
   const [conversation, setConversation] = useState([]);
   const [asking, setAsking] = useState(false);
-  const [fixFirstShown] = useState(() => new Set()); // scans whose "Fix this first" already popped up
   const scanJob = useScanJob();
 
   const t = TEXT[lang];
@@ -143,7 +142,6 @@ export default function App() {
     setCurrentFile(null);
     setFixProgress({});
     setConversation([]);
-    fixFirstShown.clear();
     setStep((now) => (NEEDS_SCAN.includes(now) ? "check" : now));
     refreshHistory();
     scanJob.refresh();
@@ -228,7 +226,7 @@ export default function App() {
   const app = {
     t, lang, scan, ordered, results, explanations, network, localIp, history, historyError, refreshHistory,
     scanJob, step, goStep, addResults, showFile, openFix, fixIndex, setFixIndex, progress, setStatus, toggleTick,
-    plannedScore, openDevice, setOpenDevice, showDevice, ask, asking, conversation, assistantInfo, fixFirstShown,
+    plannedScore, openDevice, setOpenDevice, showDevice, ask, asking, conversation, assistantInfo,
     openAsk: () => setAskOpen(true), openScan, forgetChecks, openPrivacy: () => setPrivacyOpen(true),
   };
 
